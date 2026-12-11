@@ -111,12 +111,31 @@ updates:
       # in build.gradle.kts in the same commit.
       - dependency-name: "net.kyori:*"
         update-types: ["version-update:semver-major"]
-      # No ignore for org.geysermc.mcprotocollib:protocol, and one would misfire. The two
-      # bot clients pin it at 1.21.11 and 26.x; Dependabot merges both declarations into
-      # one dependency at the LOWER version, so a semver-major ignore would freeze the
-      # 26.x client as well, and any update it did propose would rewrite both lines.
-      # The 1.21.11 client is declared without a version string instead (see
-      # build.gradle.kts), which leaves only the 26.x line visible here.
+      # MCProtocolLib versions follow Minecraft versions, and each bot client speaks to
+      # exactly one server version. The botClient26 line is the 26.3 client: it takes
+      # 26.3-N patch releases and nothing newer. A 26.4 client will be its own source set
+      # (issue 145), not a bump of this line, so 26.4 and later are ignored here.
+      #
+      # `>= 26.4` holds that boundary under Dependabot's Maven version ordering
+      # (dependabot-core Gradle::Version): 26.3-4, 26.3-12 and 26.3.1 all sort below 26.4,
+      # because the second numeric token decides first (3 < 4) and the `-N` build suffix
+      # only breaks ties after it. 26.4, 26.4-1, 26.4.1 and 27.x sort at or above it.
+      # Pre-releases such as 26.4-rc1 sort just below 26.4, but Dependabot does not
+      # propose a pre-release while the current pin is a release.
+      #
+      # This is a range ignore, not a semver-major one, and the 1.21.11 client is
+      # deliberately invisible to it. Dependabot merges every declaration of one
+      # coordinate into a single dependency at the LOWER version, so with both clients
+      # visible a semver-major ignore would freeze the 26.x client too, and any update it
+      # did propose would rewrite both lines (pull request 131). The 1.21.11 client is
+      # declared without a version string instead (see build.gradle.kts), which leaves
+      # only the 26.3 line visible here.
+      #
+      # Issue 145 must revisit this ignore when the 26.4 client lands: a second visible
+      # declaration of this coordinate brings the merge problem back, and the 26.4 line
+      # needs its own boundary.
+      - dependency-name: org.geysermc.mcprotocollib:protocol
+        versions: [">= 26.4"]
     commit-message:
       # `build` rather than `ci`: ci is the Conventional Commits type for workflow
       # actions, build is the one for build-system dependencies.
