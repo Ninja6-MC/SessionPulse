@@ -135,7 +135,7 @@ jobs:
           - {label: 'spigot 26.1.2', platform: spigot, minecraft: '26.1.2', java: '25', fixture: botClient261Jar, bot: SessionPulseProbeBot261}
           - {label: 'paper 26.2', platform: paper, minecraft: '26.2', java: '25', fixture: botClient262Jar, bot: SessionPulseProbeBot262, server_build: '135'}
           - {label: 'spigot 26.2', platform: spigot, minecraft: '26.2', java: '25', fixture: botClient262Jar, bot: SessionPulseProbeBot262}
-          - {label: 'paper 26.3', platform: paper, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '147'}
+          - {label: 'paper 26.3', platform: paper, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '273'}
           - {label: 'folia 26.3', platform: folia, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '30'}
           - {label: 'spigot 26.3', platform: spigot, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26}
     steps:

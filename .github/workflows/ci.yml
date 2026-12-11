@@ -209,10 +209,10 @@ jobs:
         # per platform and version, each on Java 25. Each Minecraft version has its own
         # protocol fixture, and no two fixtures share a classpath. Folia 26.2 is absent because Folia has only
         # BETA builds for it and it is not claimed; add its leg with the claim. Paper and
-        # Folia 26.x builds are pinned (Paper 26.3 to BETA build 147, the rest to STABLE
-        # builds); Spigot uses a pinned numeric revision and verified BuildTools binary,
-        # and its exact server digest and BuildTools build are retained with the smoke
-        # evidence. Latest-server discovery remains boot-only.
+        # Folia 26.x builds are pinned to STABLE builds, the bar a claim has to meet;
+        # Spigot uses a pinned numeric revision and verified BuildTools binary, and its
+        # exact server digest and BuildTools build are retained with the smoke evidence.
+        # Latest-server discovery remains boot-only.
         # The labels are the check names and must not change - see N6-CI-03 above.
         include:
           - label: 'paper 1.20.4'
@@ -291,7 +291,7 @@ jobs:
             bot: true
             fixture: botClient26Jar
             bot_jar: SessionPulseProbeBot26
-            server_build: '147'
+            server_build: '273'
           - label: 'folia 26.3'
             platform: folia
             minecraft: '26.3'

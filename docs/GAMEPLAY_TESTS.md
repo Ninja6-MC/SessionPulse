@@ -30,7 +30,7 @@ Each 26.x version has its own client: `SessionPulseProbeBot261.jar` for 26.1.2,
 Run a 26.3 server and client on Java 25:
 
 ```sh
-BOT_JAR=build/test-fixtures/SessionPulseProbeBot26.jar SERVER_BUILD=147 \
+BOT_JAR=build/test-fixtures/SessionPulseProbeBot26.jar SERVER_BUILD=273 \
   .github/scripts/smoke-test.sh paper 26.3 build/libs/SessionPulse-0.1.0-SNAPSHOT.jar
 ```
 

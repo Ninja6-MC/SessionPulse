@@ -79,15 +79,6 @@ All three platforms have CI checks, with a gameplay check on every claimed 26.x 
 for each platform and on Paper, Spigot and Folia 1.21.11. Purpur is a Paper fork and is
 expected to work, but it is not tested.
 
-### Support policy for 1.x
-
-- Every 1.x release supports Minecraft 1.20.4 to 1.21.11 on Java 21, alongside the 26.x
-  versions above.
-- New Minecraft versions are added in 1.x releases once they pass the same gameplay
-  checks.
-- Dropping a Minecraft version, or Java 21, is a breaking change and happens only in
-  2.0.0. It is announced in the changelog and this README one minor release ahead.
-
 - **EssentialsX** is optional. Where it is installed, SessionPulse can use its AFK state;
   where it is not, a built-in idle timer is used instead.
 
@@ -95,6 +86,15 @@ EssentialsX 2.22.0 logs an unsupported-server-version warning on Minecraft 26.3.
 SessionPulse's AFK integration tests do not establish support for other EssentialsX
 features on that version. Check EssentialsX's own compatibility guidance before
 upgrading a server that depends on it.
+
+### Support policy for 1.x
+
+- Every 1.x release supports Minecraft 1.20.4 to 1.21.11 on Java 21, alongside the 26.x
+  versions above.
+- New Minecraft versions are added in 1.x releases once they pass the same gameplay
+  checks.
+- Dropping a Minecraft version, or Java 21, is a breaking change and happens only in
+  2.0.0. It is announced in the changelog and the README one minor release ahead.
 
 ---
 
