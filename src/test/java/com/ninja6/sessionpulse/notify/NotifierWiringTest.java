@@ -1,6 +1,7 @@
 package com.ninja6.sessionpulse.notify;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ninja6.sessionpulse.platform.SourceTree;
@@ -65,7 +66,9 @@ class NotifierWiringTest {
                 "the console probe is gone; the boot legs no longer prove the pipeline links");
         assertTrue(Pattern.compile("notifier\\.console\\([^;]*,\\s*Sound\\.[A-Z_]+\\)").matcher(enable).find(),
                 "the console probe sends no sound; Sound#getKey() is never linked on a boot leg");
-        assertTrue(enable.contains(".legacy("),
-                "the legacy probe is gone; nothing proves the relocated legacy serializer resolves");
+        assertTrue(enable.contains("getLogger().info(notifier.legacyCheck())"),
+                "the legacy check is gone or no longer logged; nothing proves the relocated legacy serializer resolves");
+        assertFalse(enable.contains(".legacy("),
+                "onEnable logs a raw legacy render; section signs reach the server log");
     }
 }
