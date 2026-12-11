@@ -40,8 +40,8 @@ repositories {
     mavenCentral {
         // Never asked for MCProtocolLib, which is published only on opencollab below.
         // With release pins Gradle tries Central first, and a 429 from Central is a hard
-        // failure rather than a miss: two Boot Test legs failed that way on the first run
-        // of the release pins.
+        // failure rather than a miss, so an outage there would fail the bot fixture build
+        // for an artifact Central never had.
         content { excludeGroup("org.geysermc.mcprotocollib") }
     }
     // PaperMC. Listed before the Spigot nexus deliberately: repo.papermc.io's
@@ -54,9 +54,10 @@ repositories {
     // to touch this block again.
     maven("https://repo.tcoded.com/releases")
     // GeyserMC / opencollab, for MCProtocolLib and nothing else. Last on purpose: only the
-    // botClient source set asks for anything published here, so the plugin's own
-    // configurations resolve from the repositories above and `./gradlew build` never
-    // depends on this host being up. The smoke legs build the bot fixture themselves.
+    // bot client source sets ask for anything published here, and their classpaths are
+    // resolved only when botClientJar or botClient26Jar runs (see the lazy `from` there),
+    // so `./gradlew build` never depends on this host being up. The smoke legs build the
+    // bot fixture themselves.
     maven("https://repo.opencollab.dev/main/")
 }
 
@@ -588,6 +589,12 @@ tasks {
     // legs refer to by name. Deliberately NOT wired into build, check or test: the required
     // Build and Test check must not depend on a third-party repository being up, so
     // only the bot legs of the boot job run this task.
+    //
+    // The runtime classpath goes into `from` inside a closure, and that is load-bearing.
+    // Gradle realizes these tasks while it works out `:test`'s dependencies, and a bare
+    // `configurations[...].map { }` is Kotlin's eager Iterable.map: it resolved the bot
+    // classpath at task creation, so Build and Test failed whenever opencollab or
+    // MCProtocolLib could not be resolved. The closure defers that to execution.
     register<Jar>("botClientJar") {
         archiveBaseName.set("SessionPulseProbeBot")
         archiveClassifier.set("")
@@ -600,7 +607,7 @@ tasks {
         from(sourceSets["botClient"].output)
         // Runs as its own process against a live server, so unlike the plugin it does need
         // its dependencies inside it.
-        from(configurations["botClientRuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) })
+        from({ configurations["botClientRuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
     }
@@ -618,7 +625,7 @@ tasks {
         from(sourceSets["botClient26"].output)
         // Runs as its own process against a live server, so unlike the plugin it does need
         // its dependencies inside it.
-        from(configurations["botClient26RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) })
+        from({ configurations["botClient26RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
     }
