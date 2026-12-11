@@ -111,6 +111,12 @@ updates:
       # in build.gradle.kts in the same commit.
       - dependency-name: "net.kyori:*"
         update-types: ["version-update:semver-major"]
+      # No ignore for org.geysermc.mcprotocollib:protocol, and one would misfire. The two
+      # bot clients pin it at 1.21.11 and 26.x; Dependabot merges both declarations into
+      # one dependency at the LOWER version, so a semver-major ignore would freeze the
+      # 26.x client as well, and any update it did propose would rewrite both lines.
+      # The 1.21.11 client is declared without a version string instead (see
+      # build.gradle.kts), which leaves only the 26.x line visible here.
     commit-message:
       # `build` rather than `ci`: ci is the Conventional Commits type for workflow
       # actions, build is the one for build-system dependencies.

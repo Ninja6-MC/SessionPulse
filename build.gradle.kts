@@ -128,12 +128,22 @@ dependencies {
     // its own copy to cover configuration parsing from the configuration issue onward.
     testImplementation(spigotApi)
 
-    // A real protocol client for the smoke test, pinned to the one server version it
-    // speaks. A SNAPSHOT, so it can drift under us: when a smoke leg goes red on a bot
-    // decode error rather than an assertion, suspect this line before the plugin.
-    "botClientImplementation"("org.geysermc.mcprotocollib:protocol:1.21.11-SNAPSHOT")
+    // A real protocol client for the smoke test, pinned to a release of the one server
+    // version it speaks. When a smoke leg goes red on a bot decode error rather than an
+    // assertion, suspect these lines before the plugin.
+    //
+    // The 1.21.11 client is declared as a rich version on purpose, and only it is.
+    // Dependabot's gradle parser reads `group:name:version` strings and merges every
+    // declaration of one coordinate into a single dependency at the lowest version, then
+    // rewrites all of them to the same new version: pull request 131 moved this line to
+    // 26.3-4 along with the 26.3 one, and the 1.21.11 client no longer compiled. A
+    // version-less coordinate is invisible to it, so Dependabot tracks the 26.3 line
+    // alone and this one is bumped by hand, within 1.21.11 releases only.
+    "botClientImplementation"("org.geysermc.mcprotocollib:protocol") {
+        version { strictly("1.21.11-1") }
+    }
     // Separate classpath: both fixtures share the probe source, never the protocol library.
-    "botClient26Implementation"("org.geysermc.mcprotocollib:protocol:26.3-SNAPSHOT")
+    "botClient26Implementation"("org.geysermc.mcprotocollib:protocol:26.3-4")
 }
 
 // The Minecraft versions a release declares, on Hangar here and on Modrinth in
@@ -570,7 +580,7 @@ tasks {
 
     // Packages the protocol bot as a runnable fat jar at a fixed, unversioned path the smoke
     // legs refer to by name. Deliberately NOT wired into build, check or test: the required
-    // Build and Test check must not depend on a SNAPSHOT from a third-party repository, so
+    // Build and Test check must not depend on a third-party repository being up, so
     // only the bot legs of the boot job run this task.
     register<Jar>("botClientJar") {
         archiveBaseName.set("SessionPulseProbeBot")
