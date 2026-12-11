@@ -1,0 +1,25 @@
+{
+  "buildtools_build": "201",
+  "buildtools_sha256": "81ed06f5ce5fb705b558bf9b3cc2c5c53cdd9742406c5338c452faa13a1e1c24",
+  "minecraft": "26.1.2",
+  "revision": "4632",
+  "source_metadata": {
+    "description": "Jenkins build 4632",
+    "hashes": {
+      "CraftBukkit": "4375ff320cba55d0c2187268a100e10c8369c61470e077f5555585007306ed4c",
+      "Spigot": "95f871fd6d055ba10b5a058768ddad43b0be0286480c8eba435c835c95d5f19c"
+    },
+    "javaVersions": [
+      69,
+      70
+    ],
+    "name": "4632",
+    "refs": {
+      "BuildData": "1766f29a5430bb246f77e2fe24debb93a26a587d",
+      "Bukkit": "b5342f1ad2869a496f29d1d320744c00b161a162",
+      "CraftBukkit": "690a40233e2e171d94e2b99577b2b55b10d76d81",
+      "Spigot": "566f9723ddc5625b20aaa5f7acee9e8328ba5399"
+    },
+    "toolsVersion": 197
+  }
+}

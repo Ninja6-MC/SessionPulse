@@ -192,23 +192,27 @@ jobs:
       fail-fast: false
       matrix:
         # Spigot publishes no server jar and its output may not be redistributed, so the
-        # spigot leg builds its own with BuildTools on the runner - 10-25 minutes and 2GB -
-        # and keeps it in this repository's Actions cache, which is not a public download.
-        # One spigot leg only, at 1.21.11, because that is where the bot runs: a 1.20.4
-        # leg would be a second BuildTools build to prove a boot alone.
+        # spigot legs build their own with BuildTools on the runner - 10-25 minutes and 2GB -
+        # and keep it in this repository's Actions cache, which is not a public download.
+        # Spigot runs only where the bot runs: a 1.20.4 leg would be a second BuildTools
+        # build to prove a boot alone.
         #
-        # Two Minecraft versions rather than one, because adventure-platform-bukkit's
+        # Two 1.x Minecraft versions rather than one, because adventure-platform-bukkit's
         # CraftBukkitFacet reflects into version-specific server internals: the 1.20.4 pair
         # alone would prove the relocation only against the version the plugin compiles
-        # for. Both are real published Folia versions, checked against the v3 API - Folia
-        # publishes 1.19.4, 1.20.1/.2/.4/.6, 1.21.4/.5/.6/.8/.11, 26.1.2 and 26.2, so
-        # "1.21" and "26.1" are API bucket keys rather than versions and cannot be used
-        # here.
+        # for. Every version here is a real published one, checked against the v3 API and
+        # hub.spigotmc.org - Folia publishes 1.19.4, 1.20.1/.2/.4/.6, 1.21.4/.5/.6/.8/.11,
+        # 26.1.2, 26.2 and 26.3, so "1.21" and "26.1" are API bucket keys rather than
+        # versions and cannot be used here.
         #
-        # 26.3 uses a separate protocol fixture, preserving the older client's classpath.
-        # Paper build 147 is pinned. Spigot uses a pinned numeric revision and verified BuildTools binary;
-        # its exact server digest and BuildTools build are retained with the smoke evidence.
-        # Folia 26.3 is not published yet; latest-server discovery remains boot-only.
+        # The 26.x legs are exactly the claimed 26.x matrix in the README, one gameplay leg
+        # per platform and version, each on Java 25. Each Minecraft version has its own
+        # protocol fixture, and no two fixtures share a classpath. Folia 26.2 is absent because Folia has only
+        # BETA builds for it and it is not claimed; add its leg with the claim. Paper and
+        # Folia 26.x builds are pinned (Paper 26.3 to BETA build 147, the rest to STABLE
+        # builds); Spigot uses a pinned numeric revision and verified BuildTools binary,
+        # and its exact server digest and BuildTools build are retained with the smoke
+        # evidence. Latest-server discovery remains boot-only.
         # The labels are the check names and must not change - see N6-CI-03 above.
         include:
           - label: 'paper 1.20.4'
@@ -226,27 +230,83 @@ jobs:
             minecraft: '1.21.11'
             java: '21'
             bot: true
+            fixture: botClientJar
+            bot_jar: SessionPulseProbeBot
           - label: 'folia 1.21.11'
             platform: folia
             minecraft: '1.21.11'
             java: '21'
             bot: true
+            fixture: botClientJar
+            bot_jar: SessionPulseProbeBot
           - label: 'spigot 1.21.11'
             platform: spigot
             minecraft: '1.21.11'
             java: '21'
             bot: true
+            fixture: botClientJar
+            bot_jar: SessionPulseProbeBot
+          - label: 'paper 26.1.2'
+            platform: paper
+            minecraft: '26.1.2'
+            java: '25'
+            bot: true
+            fixture: botClient261Jar
+            bot_jar: SessionPulseProbeBot261
+            server_build: '74'
+          - label: 'folia 26.1.2'
+            platform: folia
+            minecraft: '26.1.2'
+            java: '25'
+            bot: true
+            fixture: botClient261Jar
+            bot_jar: SessionPulseProbeBot261
+            server_build: '8'
+          - label: 'spigot 26.1.2'
+            platform: spigot
+            minecraft: '26.1.2'
+            java: '25'
+            bot: true
+            fixture: botClient261Jar
+            bot_jar: SessionPulseProbeBot261
+          - label: 'paper 26.2'
+            platform: paper
+            minecraft: '26.2'
+            java: '25'
+            bot: true
+            fixture: botClient262Jar
+            bot_jar: SessionPulseProbeBot262
+            server_build: '135'
+          - label: 'spigot 26.2'
+            platform: spigot
+            minecraft: '26.2'
+            java: '25'
+            bot: true
+            fixture: botClient262Jar
+            bot_jar: SessionPulseProbeBot262
           - label: 'paper 26.3'
             platform: paper
             minecraft: '26.3'
             java: '25'
             bot: true
+            fixture: botClient26Jar
+            bot_jar: SessionPulseProbeBot26
             server_build: '147'
+          - label: 'folia 26.3'
+            platform: folia
+            minecraft: '26.3'
+            java: '25'
+            bot: true
+            fixture: botClient26Jar
+            bot_jar: SessionPulseProbeBot26
+            server_build: '30'
           - label: 'spigot 26.3'
             platform: spigot
             minecraft: '26.3'
             java: '25'
             bot: true
+            fixture: botClient26Jar
+            bot_jar: SessionPulseProbeBot26
 
     steps:
       - name: Checkout Code
@@ -287,13 +347,16 @@ jobs:
         if: matrix.bot
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      # botClientJar is not wired into build, check or test, so this compiles only the bot
-      # source set and its dependencies - not the plugin, which comes from the artifact.
+      # The botClient*Jar tasks are not wired into build, check or test, so this compiles
+      # only the leg's bot source set and its dependencies - not the plugin, which comes
+      # from the artifact.
       - name: Build Bot Fixture
         if: matrix.bot
+        env:
+          FIXTURE: ${{ matrix.fixture }}
         run: |
           chmod +x ./gradlew
-          ./gradlew ${{ matrix.minecraft == '26.3' && 'botClient26Jar' || 'botClientJar' }} --no-daemon
+          ./gradlew "$FIXTURE" --no-daemon
 
       # `java` here is the version the SERVER runs on, not the one the plugin is built
       # with. The jar stays Java 21 bytecode, which a newer runtime accepts.
@@ -383,7 +446,7 @@ jobs:
           # the plugin jar above: an empty BOT_JAR would silently turn a bot leg back into
           # a boot-only leg that still reports green.
           if [ "${{ matrix.bot }}" = "true" ]; then
-            BOT_JAR="build/test-fixtures/${{ matrix.minecraft == '26.3' && 'SessionPulseProbeBot26' || 'SessionPulseProbeBot' }}.jar"
+            BOT_JAR="build/test-fixtures/${{ matrix.bot_jar }}.jar"
             if [ ! -f "$BOT_JAR" ]; then
               echo "::error::The bot fixture was not built at $BOT_JAR."
               exit 1

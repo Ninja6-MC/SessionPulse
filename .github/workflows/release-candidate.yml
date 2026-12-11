@@ -91,7 +91,7 @@ jobs:
           fi
           mkdir -p candidate
           printf '%s\n' "$NOTES" > candidate/release-notes.md
-          printf '%s\n\nRequires Java 21 for supported 1.x servers; Minecraft 26.3 servers require Java 25.\n' "$NOTES" > candidate/release-body.md
+          printf '%s\n\nRequires Java 21 for supported 1.x servers; Minecraft 26.x servers require Java 25.\n' "$NOTES" > candidate/release-body.md
       - name: Test source and build candidate once
         env:
           VERSION: ${{ steps.vars.outputs.version }}
@@ -130,7 +130,13 @@ jobs:
           - {label: paper, platform: paper, minecraft: '1.21.11', java: '21', fixture: botClientJar, bot: SessionPulseProbeBot}
           - {label: folia, platform: folia, minecraft: '1.21.11', java: '21', fixture: botClientJar, bot: SessionPulseProbeBot}
           - {label: spigot, platform: spigot, minecraft: '1.21.11', java: '21', fixture: botClientJar, bot: SessionPulseProbeBot}
+          - {label: 'paper 26.1.2', platform: paper, minecraft: '26.1.2', java: '25', fixture: botClient261Jar, bot: SessionPulseProbeBot261, server_build: '74'}
+          - {label: 'folia 26.1.2', platform: folia, minecraft: '26.1.2', java: '25', fixture: botClient261Jar, bot: SessionPulseProbeBot261, server_build: '8'}
+          - {label: 'spigot 26.1.2', platform: spigot, minecraft: '26.1.2', java: '25', fixture: botClient261Jar, bot: SessionPulseProbeBot261}
+          - {label: 'paper 26.2', platform: paper, minecraft: '26.2', java: '25', fixture: botClient262Jar, bot: SessionPulseProbeBot262, server_build: '135'}
+          - {label: 'spigot 26.2', platform: spigot, minecraft: '26.2', java: '25', fixture: botClient262Jar, bot: SessionPulseProbeBot262}
           - {label: 'paper 26.3', platform: paper, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '147'}
+          - {label: 'folia 26.3', platform: folia, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '30'}
           - {label: 'spigot 26.3', platform: spigot, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

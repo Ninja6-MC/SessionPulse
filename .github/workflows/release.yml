@@ -371,8 +371,9 @@ jobs:
           files: candidate/SessionPulse-${{ needs.plan.outputs.version }}.jar
           dependencies: |
             essentialsx(optional){modrinth:hXiIvTyT}
-          # Modrinth combines flat loader/version filters. Folia has no 26.3
-          # build; keep this version's advertised combinations conservative.
+          # Modrinth combines flat loader/version filters, so listing folia here
+          # would also advertise Folia 26.2, which has no STABLE build and is not
+          # claimed. Folia support is stated in the description instead.
           loaders: |
             paper
             spigot
@@ -392,6 +393,8 @@ jobs:
             1.21.9
             1.21.10
             1.21.11
+            26.1.2
+            26.2
             26.3
           java: 21
       - name: Verify Modrinth consumer download

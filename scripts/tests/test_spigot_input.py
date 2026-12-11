@@ -34,7 +34,7 @@ class SpigotInputTest(unittest.TestCase):
         self.assertNotEqual(old["source_metadata"]["refs"], new["source_metadata"]["refs"])
         self.assertNotEqual(old["input_sha256"], new["input_sha256"])
         with self.assertRaisesRegex(ValueError, "Unpinned"):
-            module.load("26.2")
+            module.load("26.4")
 
 
 if __name__ == "__main__":

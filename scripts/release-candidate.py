@@ -21,9 +21,12 @@ CONTENTS = (
     "META-INF/THIRD_PARTY_NOTICES.md",
 )
 DESTINATIONS = ["github", "modrinth", "hangar"]
-# Folia 26.3 is unavailable. Each advertised 26.3 platform must supply its own gameplay record.
+# One gameplay record per claimed platform and 26.x version, plus all three on 1.21.11.
+# Folia 26.2 is not claimed (BETA builds only), so it has no case.
 SMOKE_CASES = {("paper", "1.21.11"), ("folia", "1.21.11"), ("spigot", "1.21.11"),
-               ("paper", "26.3"), ("spigot", "26.3")}
+               ("paper", "26.1.2"), ("folia", "26.1.2"), ("spigot", "26.1.2"),
+               ("paper", "26.2"), ("spigot", "26.2"),
+               ("paper", "26.3"), ("folia", "26.3"), ("spigot", "26.3")}
 
 
 def validate_smoke(record, jar_sha):
@@ -36,7 +39,7 @@ def validate_smoke(record, jar_sha):
         raise ValueError("Smoke gameplay record must pass gameplay assertions")
     if record.get("bot_version") != case[1]:
         raise ValueError("Smoke bot_version differs from server version")
-    java = "25" if case[1] == "26.3" else "21"
+    java = "25" if case[1].startswith("26.") else "21"
     if not re.search(r'\bversion "' + java + r'(?:[."]|$)', record.get("java_runtime", "")):
         raise ValueError(f"Smoke runtime must be Java {java}")
     for key in ("server_sha", "bot_sha"):
@@ -171,7 +174,7 @@ def evidence(args):
     manifest = verify(args)
     receipts = list(Path(args.receipts).glob("*.json"))
     if len(receipts) != len(SMOKE_CASES):
-        raise ValueError("Expected five smoke receipts")
+        raise ValueError(f"Expected {len(SMOKE_CASES)} smoke receipts")
     platforms = set()
     cases = set()
     servers = []

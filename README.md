@@ -62,22 +62,31 @@ The same plugin JAR runs on the following server versions:
 
 | Server | Minecraft versions | Server Java runtime |
 | --- | --- | --- |
-| Paper | 1.20.4 to 1.21.11, and 26.3 | Java 21 for 1.x; Java 25 for 26.3 |
-| Spigot | 1.20.4 to 1.21.11, and 26.3 | Java 21 for 1.x; Java 25 for 26.3 |
-| Folia | 1.20.4 to 1.21.11 | Java 21 |
+| Paper | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
+| Spigot | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
+| Folia | 1.20.4 to 1.21.11; 26.1.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
 
 The plugin remains compiled for Java 21; upgrading an older supported server does not
-require Java 25. Minecraft 26.3 support starts with **0.2.0-beta.1** and applies to Paper
-and Spigot. Folia has no published 26.3 build and is not claimed for that version.
-Minecraft 26.1 and 26.2 are not included in the declared support list.
+require Java 25. Minecraft 26.1 and 26.1.1 are not claimed, only 26.1.2. Folia 26.2 is
+not claimed: Folia has published only BETA builds for it, and it is added only once a
+STABLE build exists. Minecraft 26.4 is not claimed yet; it follows in a 1.x release.
 
-Modrinth lists 0.2.0-beta.1 for Paper and Spigot because its version filters cannot
-represent Folia's separate Minecraft range. Folia users can download the same JAR
-from GitHub Releases for the supported older versions.
+Modrinth lists Paper and Spigot only, because its version filters cannot represent
+Folia's separate Minecraft range. Folia users can download the same JAR from GitHub
+Releases, Modrinth or Hangar for the Folia versions above.
 
-All three platforms have CI checks, including gameplay checks on Paper and Spigot 26.3
-and Paper, Spigot and Folia 1.21.11. Purpur is a Paper fork and is expected to work, but
-it is not tested.
+All three platforms have CI checks, with a gameplay check on every claimed 26.x version
+for each platform and on Paper, Spigot and Folia 1.21.11. Purpur is a Paper fork and is
+expected to work, but it is not tested.
+
+### Support policy for 1.x
+
+- Every 1.x release supports Minecraft 1.20.4 to 1.21.11 on Java 21, alongside the 26.x
+  versions above.
+- New Minecraft versions are added in 1.x releases once they pass the same gameplay
+  checks.
+- Dropping a Minecraft version, or Java 21, is a breaking change and happens only in
+  2.0.0. It is announced in the changelog and this README one minor release ahead.
 
 - **EssentialsX** is optional. Where it is installed, SessionPulse can use its AFK state;
   where it is not, a built-in idle timer is used instead.

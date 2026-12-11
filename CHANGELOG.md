@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Minecraft 26.1.2 and 26.2 support on Paper and Spigot, and Minecraft 26.1.2 and 26.3
+  support on Folia, each with a gameplay check in CI. 26.x servers require Java 25.
+  Folia 26.2 is not supported: Folia has published only BETA builds for it.
+- The 1.x support policy in the README: Minecraft 1.20.4 to 1.21.11 on Java 21 stay
+  supported for every 1.x release, and dropping a Minecraft version or Java 21 is a
+  2.0.0 change announced one minor release ahead.
+
 ## [0.2.0-beta.2]
 
 ### Fixed
