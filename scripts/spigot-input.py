@@ -12,7 +12,7 @@ def digest(path):
 
 
 def load(minecraft):
-    if minecraft not in ("1.21.11", "26.3"):
+    if minecraft not in ("1.21.11", "26.1.2", "26.2", "26.3"):
         raise ValueError("Unpinned Spigot Minecraft version")
     path = Path(__file__).parent / "server-inputs" / f"spigot-{minecraft}.json"
     record = json.loads(path.read_text())
