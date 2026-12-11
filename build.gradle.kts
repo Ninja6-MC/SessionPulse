@@ -37,7 +37,13 @@ java {
 }
 
 repositories {
-    mavenCentral()
+    mavenCentral {
+        // Never asked for MCProtocolLib, which is published only on opencollab below.
+        // With release pins Gradle tries Central first, and a 429 from Central is a hard
+        // failure rather than a miss, so an outage there would fail the bot fixture build
+        // for an artifact Central never had.
+        content { excludeGroup("org.geysermc.mcprotocollib") }
+    }
     // PaperMC. Listed before the Spigot nexus deliberately: repo.papermc.io's
     // maven-public group proxies org.spigotmc, so spigot-api still resolves when
     // hub.spigotmc.org is down.
@@ -48,9 +54,10 @@ repositories {
     // to touch this block again.
     maven("https://repo.tcoded.com/releases")
     // GeyserMC / opencollab, for MCProtocolLib and nothing else. Last on purpose: only the
-    // botClient source set asks for anything published here, so the plugin's own
-    // configurations resolve from the repositories above and `./gradlew build` never
-    // depends on this host being up. The smoke legs build the bot fixture themselves.
+    // bot client source sets ask for anything published here, and their classpaths are
+    // resolved only when botClientJar or botClient26Jar runs (see the lazy `from` there),
+    // so `./gradlew build` never depends on this host being up. The smoke legs build the
+    // bot fixture themselves.
     maven("https://repo.opencollab.dev/main/")
 }
 
@@ -128,12 +135,22 @@ dependencies {
     // its own copy to cover configuration parsing from the configuration issue onward.
     testImplementation(spigotApi)
 
-    // A real protocol client for the smoke test, pinned to the one server version it
-    // speaks. A SNAPSHOT, so it can drift under us: when a smoke leg goes red on a bot
-    // decode error rather than an assertion, suspect this line before the plugin.
-    "botClientImplementation"("org.geysermc.mcprotocollib:protocol:1.21.11-SNAPSHOT")
+    // A real protocol client for the smoke test, pinned to a release of the one server
+    // version it speaks. When a smoke leg goes red on a bot decode error rather than an
+    // assertion, suspect these lines before the plugin.
+    //
+    // The 1.21.11 client is declared as a rich version on purpose, and only it is.
+    // Dependabot's gradle parser reads `group:name:version` strings and merges every
+    // declaration of one coordinate into a single dependency at the lowest version, then
+    // rewrites all of them to the same new version: pull request 131 moved this line to
+    // 26.3-4 along with the 26.3 one, and the 1.21.11 client no longer compiled. A
+    // version-less coordinate is invisible to it, so Dependabot tracks the 26.3 line
+    // alone and this one is bumped by hand, within 1.21.11 releases only.
+    "botClientImplementation"("org.geysermc.mcprotocollib:protocol") {
+        version { strictly("1.21.11-1") }
+    }
     // Separate classpath: both fixtures share the probe source, never the protocol library.
-    "botClient26Implementation"("org.geysermc.mcprotocollib:protocol:26.3-SNAPSHOT")
+    "botClient26Implementation"("org.geysermc.mcprotocollib:protocol:26.3-4")
 }
 
 // The Minecraft versions a release declares, on Hangar here and on Modrinth in
@@ -570,8 +587,14 @@ tasks {
 
     // Packages the protocol bot as a runnable fat jar at a fixed, unversioned path the smoke
     // legs refer to by name. Deliberately NOT wired into build, check or test: the required
-    // Build and Test check must not depend on a SNAPSHOT from a third-party repository, so
+    // Build and Test check must not depend on a third-party repository being up, so
     // only the bot legs of the boot job run this task.
+    //
+    // The runtime classpath goes into `from` inside a closure, and that is load-bearing.
+    // Gradle realizes these tasks while it works out `:test`'s dependencies, and a bare
+    // `configurations[...].map { }` is Kotlin's eager Iterable.map: it resolved the bot
+    // classpath at task creation, so Build and Test failed whenever opencollab or
+    // MCProtocolLib could not be resolved. The closure defers that to execution.
     register<Jar>("botClientJar") {
         archiveBaseName.set("SessionPulseProbeBot")
         archiveClassifier.set("")
@@ -584,7 +607,7 @@ tasks {
         from(sourceSets["botClient"].output)
         // Runs as its own process against a live server, so unlike the plugin it does need
         // its dependencies inside it.
-        from(configurations["botClientRuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) })
+        from({ configurations["botClientRuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
     }
@@ -602,7 +625,7 @@ tasks {
         from(sourceSets["botClient26"].output)
         // Runs as its own process against a live server, so unlike the plugin it does need
         // its dependencies inside it.
-        from(configurations["botClient26RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) })
+        from({ configurations["botClient26RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
     }

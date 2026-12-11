@@ -255,8 +255,8 @@ jobs:
           persist-credentials: false
 
       # The bot fixture is built HERE, in the bot legs, and not in the build job. It pulls
-      # an MCProtocolLib SNAPSHOT from repo.opencollab.dev, and the build job is the
-      # required Build and Test check: a third-party snapshot host being down must not be
+      # MCProtocolLib from repo.opencollab.dev, and the build job is the required
+      # Build and Test check: a third-party repository host being down must not be
       # able to block every merge. These legs are advisory, so they carry that risk
       # instead. The wrapper is validated first for the same reason as in the build job,
       # with the same retry.
