@@ -37,7 +37,13 @@ java {
 }
 
 repositories {
-    mavenCentral()
+    mavenCentral {
+        // Never asked for MCProtocolLib, which is published only on opencollab below.
+        // With release pins Gradle tries Central first, and a 429 from Central is a hard
+        // failure rather than a miss: two Boot Test legs failed that way on the first run
+        // of the release pins.
+        content { excludeGroup("org.geysermc.mcprotocollib") }
+    }
     // PaperMC. Listed before the Spigot nexus deliberately: repo.papermc.io's
     // maven-public group proxies org.spigotmc, so spigot-api still resolves when
     // hub.spigotmc.org is down.
