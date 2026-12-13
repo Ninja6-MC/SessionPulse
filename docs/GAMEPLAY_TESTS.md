@@ -36,8 +36,11 @@ BOT_JAR=build/test-fixtures/SessionPulseProbeBot26.jar SERVER_BUILD=273 \
 
 For Spigot, the pinned input files in `scripts/server-inputs/` record official
 revision 4598 (1.21.11), 4632 (26.1.2), 4648 (26.2) or 4663 (26.3), all four source
-refs, and BuildTools job 201 with its SHA-256. Verify the numeric revision metadata and BuildTools JAR
-with `scripts/spigot-input.py`, build with `--rev <revision>`, and pass the verified
+refs, and BuildTools build 203 with its SHA-256. BuildTools comes from the fixed
+GitHub release asset `https://github.com/SpigotMC/BuildTools/releases/download/build/b203/BuildTools.jar`
+(never `latest`); its pinned SHA-256 matches the digest GitHub publishes for that asset.
+Verify the numeric revision metadata and BuildTools JAR with `scripts/spigot-input.py`
+(`--field buildtools_url` prints the asset URL), build with `--rev <revision>`, and pass the verified
 input record as `SPIGOT_INPUT` plus the compiled JAR as `SPIGOT_JAR`. For older gameplay legs use
 `SessionPulseProbeBot.jar` and version `1.21.11`. The script validates the fixture's
 manifest protocol version before downloading anything. Every client stays outside
@@ -49,7 +52,8 @@ A passing run writes `run-<platform>/evidence.json`, retained with server and bo
 logs. It records Minecraft version, resolved build/channel, actual Java runtime,
 server SHA-256, fixture SHA-256 and tested plugin SHA-256. Paper and Folia 26.x
 builds are pinned. Spigot builds use numeric revisions verified against committed source
-metadata and a pinned BuildTools binary digest; the input digest keys CI's cache.
+metadata and a pinned BuildTools binary digest; the BuildTools build and the input
+digest key CI's cache.
 All source refs are retained in `spigot-input.json` and the gameplay evidence,
 alongside the compiled server digest. A metadata or tool change requires an
 explicit input-file update and new gameplay evidence.

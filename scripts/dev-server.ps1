@@ -111,7 +111,9 @@ if (-not (Test-Path $ServerJar) -and $Platform -eq 'spigot') {
     }
     Write-Host "==> Building spigot $Version with BuildTools (10-25 minutes on the first run)"
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $BtBuild = (Invoke-RestMethod -Uri 'https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/api/json?tree=number' -UseBasicParsing).number
+    # SpigotMC publishes each BuildTools build as a GitHub release tagged build/b<N>.
+    $BtTag = (Invoke-RestMethod -Uri 'https://api.github.com/repos/SpigotMC/BuildTools/releases/latest' -UseBasicParsing).tag_name
+    $BtBuild = if ($BtTag -match '^build/b(\d+)$') { $Matches[1] } else { $null }
     if ($null -eq $BtBuild) {
         throw 'could not resolve the latest BuildTools build'
     }
@@ -119,7 +121,7 @@ if (-not (Test-Path $ServerJar) -and $Platform -eq 'spigot') {
     $BtJar = Join-Path $BtDir "BuildTools-$BtBuild.jar"
     New-Item -ItemType Directory -Force -Path $BtDir | Out-Null
     if (-not (Test-Path $BtJar)) {
-        Invoke-WebRequest -Uri "https://hub.spigotmc.org/jenkins/job/BuildTools/$BtBuild/artifact/target/BuildTools.jar" -OutFile "$BtJar.tmp" -UseBasicParsing
+        Invoke-WebRequest -Uri "https://github.com/SpigotMC/BuildTools/releases/download/build/b$BtBuild/BuildTools.jar" -OutFile "$BtJar.tmp" -UseBasicParsing
         Move-Item -Force "$BtJar.tmp" $BtJar
     }
     Write-Host "    BuildTools build $BtBuild"

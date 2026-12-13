@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,6 +29,38 @@ class SpigotInputTest(unittest.TestCase):
             binary.write_bytes(b"changed executable")
             with self.assertRaisesRegex(ValueError, "pinned input digest"):
                 module.verify(record, buildtools=binary)
+
+    def test_buildtools_comes_from_a_fixed_github_release(self):
+        for minecraft in ("1.21.11", "26.1.2", "26.2", "26.3"):
+            record = module.load(minecraft)
+            self.assertEqual(record["buildtools_build"], "203")
+            self.assertEqual(
+                record["buildtools_sha256"],
+                "6b3bf3238be93f5fbb34312cf3451e749247689aa1936d705c4531b5533e5a5f",
+            )
+            self.assertEqual(
+                module.buildtools_url(record),
+                "https://github.com/SpigotMC/BuildTools/releases/download/build/b203/BuildTools.jar",
+            )
+        for build in ("latest", "lastSuccessfulBuild", "", "0", "b203", "203/../latest"):
+            with self.assertRaisesRegex(ValueError, "fixed release number"):
+                module.buildtools_url({"buildtools_build": build})
+
+    def test_github_output_names_the_pinned_asset(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "github-output"
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "--minecraft", "26.3", "--github-output", str(output)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            lines = dict(line.split("=", 1) for line in output.read_text().splitlines())
+            self.assertEqual(lines["buildtools_build"], "203")
+            self.assertEqual(
+                lines["buildtools_url"],
+                "https://github.com/SpigotMC/BuildTools/releases/download/build/b203/BuildTools.jar",
+            )
 
     def test_older_protocol_inputs_remain_separate(self):
         old, new = module.load("1.21.11"), module.load("26.3")

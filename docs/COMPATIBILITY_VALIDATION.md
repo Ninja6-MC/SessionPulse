@@ -45,8 +45,10 @@ source. Repeat this check when choosing the release candidate; latest builds mov
   Paper build, a Folia build for another Minecraft version, or a BETA-only Folia
   version is not evidence for a Folia claim.
 - Spigot: BuildTools metadata for each version, for example
-  [26.3](https://hub.spigotmc.org/versions/26.3.json), and the
-  [BuildTools instructions](https://www.spigotmc.org/wiki/buildtools/).
+  [26.3](https://hub.spigotmc.org/versions/26.3.json), the
+  [BuildTools instructions](https://www.spigotmc.org/wiki/buildtools/), and the
+  [BuildTools releases](https://github.com/SpigotMC/BuildTools/releases), which replaced
+  the Jenkins job as the place each BuildTools build is published.
 
 Paper 26.1+ requires Java 25 according to the
 [Paper runtime requirements](https://docs.papermc.io/paper/getting-started/).
