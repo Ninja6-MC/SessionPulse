@@ -11,7 +11,8 @@ For the meaning of every key in `config.yml`, see the
 
 ## Contents
 
-1. [Installing](#1-installing)
+1. [Installing](#1-installing), including
+   [upgrading from 0.1.x or 0.2.x](#upgrading-from-01x-or-02x)
 2. [Commands](#2-commands)
 3. [Permissions](#3-permissions)
 4. [The counted window](#4-the-counted-window)
@@ -92,6 +93,54 @@ SessionPulse enabled (scheduler: <platform scheduler>).
 Configuration loaded: 2 milestone(s), overtime off, enforcement off.
 Storage loaded: 0 player record(s) from data.yml.
 ```
+
+### Upgrading from 0.1.x or 0.2.x
+
+Stop the server, back up `plugins/SessionPulse/`, replace the jar and start again. Nothing
+has to be edited first: a `config.yml` and `data.yml` from any 0.1.x or 0.2.x release
+load as they are, and every setting, counted window, lifetime total, last-seen time and
+cooldown carries over unchanged.
+
+The first start logs, among other lines and in this order:
+
+```
+reminders.prefix is now messages.prefix. Using the value under reminders.prefix; move it to messages.prefix in config.yml.
+Configuration loaded: 2 milestone(s), overtime off, enforcement off.
+Storage loaded: 12 player record(s) from data.yml.
+SessionPulse enabled (scheduler: <platform scheduler>).
+```
+
+The counts are your own. The first line is a warning, and every upgraded server sees it,
+even one whose `config.yml` was never edited, because the default file before 1.0.0 set
+`reminders.prefix`. It repeats on every start and `/spulse reload` until the key is moved.
+No other warning comes from the upgrade itself; one that does appear describes a problem
+in that file, as it would on any version.
+
+What happens to the files:
+
+- **`config.yml` is never rewritten.** It keeps its 0.x comments and its
+  `reminders.prefix`, and it does not gain a `config-version`. A file without
+  `config-version` is read as a pre-1.0 file, silently; see the
+  [Configuration Reference](CONFIG.md). To see the new comments, compare your file with
+  the one a fresh install writes.
+- **`data.yml` keeps its layout.** It has been `schema-version: 1` since 0.1.0. Starting
+  up does not write it. The first write - a periodic flush with a player online, a quit,
+  a cooldown or the shutdown - keeps the same layout and every value already there.
+
+To clear the warning, move the prefix out of `reminders` into a new top-level `messages`
+section and delete it from `reminders`, then run `/spulse reload`:
+
+```yaml
+messages:
+  prefix: "<gray>[<aqua>SessionPulse</aqua>]</gray> "
+
+reminders:
+  milestones:
+    # ... unchanged
+```
+
+The old key keeps working for every 1.x release and is removed in 2.0.0. If both keys
+are set, `messages.prefix` is used and the log says `reminders.prefix` is ignored.
 
 ---
 
