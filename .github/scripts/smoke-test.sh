@@ -580,21 +580,21 @@ grep -q 'Storage loaded:' server.log || fail "Storage never loaded."
 # in its prefix used to pass this leg while this very caption said it could not.
 #
 # Every warning the class emits opens with the config key it is about, so the marker is
-# a WARN line from this plugin naming one of the four top-level sections. That invariant
-# is enforced, not assumed: PluginConfigTest#everyWarningOpensWithTheKeyItIsAbout drives a
-# corpus of malformed files through PluginConfig and fails the build on any warning that
-# does not start with one of these four roots, so a new warning cannot escape this leg
-# without a red test first.
+# a WARN line from this plugin naming the top-level config-version or one of the four
+# top-level sections. That invariant is enforced, not assumed:
+# PluginConfigTest#everyWarningOpensWithTheKeyItIsAbout drives a corpus of malformed files
+# through PluginConfig and fails the build on any warning that does not start with one of
+# these roots, so a new warning cannot escape this leg without a red test first.
 #
 # With BOT_JAR the file under test is the smoke config rather than the shipped one, so the
 # message says so. It must still be warning-free: a warning there means a value was
 # clamped or defaulted, and every timing the gameplay block asserts was chosen against
 # the values as written.
 if [[ -z "$BOT_JAR" ]]; then
-    ! grep -qE 'WARN.*SessionPulse.*(tracking|messages|reminders|enforcement)\.[a-z]' server.log \
+    ! grep -qE 'WARN.*SessionPulse.*(config-version|(tracking|messages|reminders|enforcement)\.[a-z])' server.log \
         || fail "The SHIPPED config.yml produced a validation warning, so the file and the code defaults disagree."
 else
-    ! grep -qE 'WARN.*SessionPulse.*(tracking|messages|reminders|enforcement)\.[a-z]' server.log \
+    ! grep -qE 'WARN.*SessionPulse.*(config-version|(tracking|messages|reminders|enforcement)\.[a-z])' server.log \
         || fail "The smoke config produced a validation warning, so the gameplay timings no longer hold."
 fi
 
