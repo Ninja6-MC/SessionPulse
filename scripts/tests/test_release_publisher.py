@@ -136,6 +136,13 @@ class SharedStateOwnerTest(unittest.TestCase):
     def test_stable_hotfix_after_a_newer_pre_release_owns(self):
         self.assertEqual(publisher.shared_state_owner(["1.0.1", "1.1.0-beta.1"]), "1.0.1")
 
+    def test_first_stable_owns_over_earlier_pre_releases(self):
+        self.assertEqual(publisher.shared_state_owner(["0.2.0-beta.2", "1.0.0-rc.1", "1.0.0"]), "1.0.0")
+        self.assertEqual(publisher.shared_state_owner(["0.2.0-beta.2", "1.0.0"], stable_only=True), "1.0.0")
+
+    def test_release_candidate_after_the_first_stable_does_not_own(self):
+        self.assertEqual(publisher.shared_state_owner(["1.0.0", "1.0.1-rc.1"]), "1.0.0")
+
     def test_highest_pre_release_owns_while_there_is_no_stable_version(self):
         self.assertEqual(publisher.shared_state_owner(["1.0.0-alpha.3", "1.0.0-rc.1", "1.0.0-beta.9"]), "1.0.0-rc.1")
 
@@ -172,6 +179,14 @@ class OwnsAfterUploadTest(unittest.TestCase):
 
     def test_already_published_owner_still_owns(self):
         self.assertTrue(publisher.owns_after_upload("1.0.0", ["1.0.0", "0.9.0"]))
+
+    def test_first_stable_owns_over_earlier_pre_releases(self):
+        self.assertTrue(publisher.owns_after_upload("1.0.0", ["0.1.0-beta.1", "0.2.0-beta.2"]))
+        self.assertTrue(publisher.owns_after_upload("1.0.0", [], stable_only=True))
+
+    def test_release_candidate_after_the_first_stable_cannot_own(self):
+        self.assertFalse(publisher.owns_after_upload("1.0.1-rc.1", ["1.0.0", "0.2.0-beta.2"]))
+        self.assertFalse(publisher.owns_after_upload("1.0.1-rc.1", ["1.0.0"], stable_only=True))
 
 
 def hangar_page(items, count, offset=0):
@@ -240,6 +255,15 @@ class SharedPlanTest(unittest.TestCase):
         outputs, _ = self.plan("v1.0.1", ["1.0.0"], ["1.0.0", "1.1.0-beta.1"])
         self.assertEqual(outputs, {"shared_github": "true", "shared_hangar": "true"})
 
+    def test_first_stable_after_only_pre_releases_needs_both(self):
+        outputs, _ = self.plan("v1.0.0", [], ["0.1.0-beta.1", "0.2.0-beta.2"])
+        self.assertEqual(outputs, {"shared_github": "true", "shared_hangar": "true"})
+
+    def test_release_candidate_after_the_first_stable_asks_for_nothing(self):
+        outputs, log = self.plan("v1.0.1-rc.1", ["1.0.0"], ["0.2.0-beta.2", "1.0.0"])
+        self.assertEqual(outputs, {"shared_github": "false", "shared_hangar": "false"})
+        self.assertIn("owned now by v1.0.0", log)
+
     def test_first_pre_releases_own_the_page_only(self):
         outputs, _ = self.plan("v0.3.0-beta.1", [], ["0.2.0-beta.4"])
         self.assertEqual(outputs, {"shared_github": "false", "shared_hangar": "true"})
@@ -291,6 +315,25 @@ class SharedWriteTest(unittest.TestCase):
         self.assertIn("v1.0.1 owns the Hangar project page", log)
         run, _, _, _ = self.write("github", "v1.0.1", github=["1.0.0", "1.0.1"])
         run.assert_called_once_with(["gh", "release", "edit", "v1.0.1", "--repo", "Ninja6-MC/SessionPulse", "--latest"])
+
+    def test_first_stable_takes_latest_and_the_hangar_page(self):
+        run, log, _, _ = self.write("github", "v1.0.0", github=["1.0.0"])
+        run.assert_called_once_with(["gh", "release", "edit", "v1.0.0", "--repo", "Ninja6-MC/SessionPulse", "--latest"])
+        self.read_latest.assert_called_once_with("repos/Ninja6-MC/SessionPulse/releases/latest")
+        self.assertIn("GitHub latest is now v1.0.0", log)
+        run, log, _, _ = self.write("hangar", "v1.0.0", hangar=["0.1.0-beta.1", "0.2.0-beta.2", "1.0.0"])
+        run.assert_called_once_with(["./gradlew", "syncPluginPublicationMainResourcePagePageToHangar",
+                                     "-PhangarProject=SessionPulse", "--no-daemon"])
+        self.assertIn("v1.0.0 owns the Hangar project page", log)
+
+    def test_release_candidate_after_the_first_stable_writes_nothing(self):
+        run, log, _, _ = self.write("github", "v1.0.1-rc.1", github=["1.0.0"])
+        run.assert_not_called()
+        self.read_latest.assert_not_called()
+        self.assertIn("v1.0.0 does", log)
+        run, log, _, _ = self.write("hangar", "v1.0.1-rc.1", hangar=["0.2.0-beta.2", "1.0.0", "1.0.1-rc.1"])
+        run.assert_not_called()
+        self.assertIn("v1.0.1-rc.1 does not own it; v1.0.0 does", log)
 
     def test_owner_sets_latest_and_reads_it_back(self):
         run, log, _, _ = self.write("github", "v1.0.1", github=["1.0.0", "1.0.1"])

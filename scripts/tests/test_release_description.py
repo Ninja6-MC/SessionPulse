@@ -18,7 +18,8 @@ SPEC.loader.exec_module(description)
 
 PUBLISHER = ROOT / ".github" / "workflows" / "release.yml"
 REPOSITORY = "Ninja6-MC/SessionPulse"
-FILES = {"v0.2.0-beta.2": "Beta two page\n", "v0.2.0": "Stable page\n", "v0.3.0-beta.1": "Newer beta page\n"}
+FILES = {"v0.2.0-beta.2": "Beta two page\n", "v0.2.0": "Stable page\n", "v0.3.0-beta.1": "Newer beta page\n",
+         "v1.0.0": "First stable page\n"}
 
 
 SCRATCH = tempfile.mkdtemp(prefix="release-description-")
@@ -125,12 +126,34 @@ class CheckTest(unittest.TestCase):
         self.assertIn("paste_needed=false", run.pasted())
         self.assertIn("the page owner is v0.2.0", run.summarized())
 
+    def test_first_stable_owns_the_page_over_earlier_pre_releases(self):
+        run = Run("v1.0.0", ["0.2.0-beta.2", "0.3.0-beta.1", "1.0.0"], "Newer beta page")
+        run.execute("check")
+        self.assertIn("paste_needed=true", run.pasted())
+        self.assertIn("docs/store-description.md at v1.0.0", run.summarized())
+        run = Run("v1.0.0", ["0.2.0-beta.2", "1.0.0"], "First stable page")
+        run.execute("check")
+        self.assertIn("paste_needed=false", run.pasted())
+        self.assertIn("already matches v1.0.0", run.summarized())
+
+    def test_a_release_candidate_does_not_take_the_page_from_the_first_stable(self):
+        run = Run("v1.0.1-rc.1", ["0.2.0-beta.2", "1.0.0", "1.0.1-rc.1"], "First stable page")
+        run.execute("check")
+        self.assertIn("paste_needed=false", run.pasted())
+        self.assertIn("the page owner is v1.0.0", run.summarized())
+
 
 class ConfirmTest(unittest.TestCase):
     def test_matching_body_passes(self):
         run = Run("v0.2.0-beta.2", ["0.2.0-beta.2"], "Beta two page \r\n")
         run.execute("confirm")
         self.assertIn("matches", run.summarized())
+        self.assertNotIn("superseded", run.summarized())
+
+    def test_first_stable_over_earlier_pre_releases_passes(self):
+        run = Run("v1.0.0", ["0.2.0-beta.2", "0.3.0-beta.1", "1.0.0"], "First stable page\n")
+        run.execute("confirm")
+        self.assertIn("matches docs/store-description.md at its owner v1.0.0", run.summarized())
         self.assertNotIn("superseded", run.summarized())
 
     def test_differing_body_fails_with_the_file_to_paste(self):
