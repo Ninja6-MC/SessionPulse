@@ -24,9 +24,16 @@ workflows publish every unsuffixed tag as a stable release on GitHub and on the 
 channel of Modrinth and Hangar, and the first one takes GitHub's *Latest* marker and the
 Hangar page from every pre-release (see [Shared state](#shared-state)).
 
+**A release candidate promises the same commit.** The unsuffixed `vX.Y.Z` is tagged on
+the commit its highest `vX.Y.Z-rc.N` was tagged on, so the stable release ships the code
+the candidate tested. The bytes are not the same: every tag is built from its own tag, and
+`N6-REL-03` requires the jar's embedded version to match that tag, so `1.0.0-rc.2` and
+`1.0.0` differ in their embedded version. `scripts/release.sh` enforces the same commit
+(see [Step 2](#step-2-cut-the-tag)).
+
 **Do not tag a release candidate below `v1.0.0`.** An `-rc.N` tag promises that the same
-bytes become the unsuffixed release, and below `v1.0.0` that release can never be cut. Use
-`-alpha.N` and `-beta.N` until then; the first release candidate is `v1.0.0-rc.1`.
+commit becomes the unsuffixed release, and below `v1.0.0` that release can never be cut.
+Use `-alpha.N` and `-beta.N` until then; the first release candidate is `v1.0.0-rc.1`.
 `v0.1.0-rc.1` was published before this rule and stays as it is.
 
 ---
@@ -116,6 +123,7 @@ version without the leading `v`, and run it with `--dry-run` first:
 ```bash
 scripts/release.sh 0.2.0-beta.2 --dry-run
 scripts/release.sh 0.2.0-beta.2
+scripts/release.sh 1.0.0 --dry-run
 ```
 
 Before it tags anything, the script refuses to continue unless:
@@ -128,9 +136,28 @@ Before it tags anything, the script refuses to continue unless:
 * the latest *Continuous Integration* push run on `main` for that commit succeeded (with
   no usable `gh` it only warns, and that check is yours to make);
 * `CHANGELOG.md` has the section the extractor will use. A stable version needs
-  `## [X.Y.Z]`; a pre-release without any section only warns.
+  `## [X.Y.Z]`; a pre-release without any section only warns;
+* a stable version is tagged on the same commit as its release candidate. The script
+  lists `vX.Y.Z-rc.N` tags on `origin` with `git ls-remote`, takes the highest `N` as a
+  number (`rc.10` above `rc.9`), and peels annotated tags so commit is compared with
+  commit:
 
-It then prints the tag, commit, channel and release notes. `--dry-run` stops there.
+  | Highest release candidate | Result |
+  | :--- | :--- |
+  | On the commit being tagged | Passes and names the candidate the release promotes |
+  | On another commit | Fails, naming both commits and the candidate tag |
+  | None on `origin` | Warns that no release candidate was found, and continues |
+
+  Pre-releases are not checked. `--allow-commit-after-rc` lets a stable tag land on a
+  commit other than its candidate's. Use it only for a deliberate exception, such as a
+  fix that cannot wait for another candidate; the script prints a warning naming both
+  commits and the summary marks the check as overridden.
+
+It then prints the tag, commit, channel and release notes. For a stable version the
+summary also shows the release candidate check and states that the tag takes the GitHub
+*Latest* marker and the Hangar main page, and starts the Modrinth description check, if
+it is the highest stable version on each destination; the publisher decides that from
+each destination's live inventory (see [Shared state](#shared-state)). `--dry-run` stops there.
 Without it, the script asks for the tag to be typed back, creates an annotated tag and
 pushes that one tag by name. It then waits for the *Release Candidate* run, prints the
 owner-inventory checklist, asks whether each registry's version is absent (type `absent`
@@ -179,8 +206,9 @@ dispatches the publisher.
      pre-release."
 
    A section ends at the next `## ` heading or at the link references at the foot of the
-   file. The same notes go to GitHub, Modrinth and Hangar; the GitHub release adds a
-   "Requires Java 21." line after them.
+   file. The same notes go to GitHub, Modrinth and Hangar; the GitHub release adds the
+   line "Requires Java 21 for supported 1.x servers; Minecraft 26.x servers require
+   Java 25." after them.
 5. Compile with Java 21 and run the JUnit 6 tests.
 6. Build the shaded, relocated `SessionPulse-<version>.jar` once (FoliaLib and Adventure
    relocated under `com.ninja6.sessionpulse.lib`, with `META-INF/LICENSE` and
@@ -353,6 +381,22 @@ hold no secret, and do not use the `release` environment.
 server must run on Java 21 or newer to load it. Supported 26.x servers require Java 25;
 the plugin compilation target stays at Java 21 for older supported servers. Folia 26.2
 is not declared because Folia has published only BETA builds for it.
+
+#### After a stable release
+
+A stable `vX.Y.Z` tag has steps the workflows cannot do. Once every destination is
+complete:
+
+1. **Shared state.** Approve or reject the `shared-state` approval promptly. If this tag
+   is the highest stable version, check that the GitHub release is marked *Latest* and
+   the Hangar main page matches `docs/store-description.md` at the tag.
+2. **Modrinth description.** If `confirm-modrinth-description` is waiting, paste the file
+   it names into the Modrinth description editor, then approve it (see
+   [Store Descriptions](#store-descriptions)).
+3. **Feature on Modrinth.** Modrinth has no featured channel; feature the new version on
+   the project page by hand.
+4. **SpigotMC.** Post the jar from the GitHub release as a resource update on SpigotMC,
+   with the same release notes and the Java line the GitHub release carries.
 
 ### Release Environment and Secrets
 

@@ -7,7 +7,7 @@
 # .github/workflows/release.yml on the tag, which waits on the protected `release`
 # environment before publishing to GitHub Releases, Modrinth and Hangar.
 #
-# Usage: scripts/release.sh <version> [--dry-run]
+# Usage: scripts/release.sh <version> [--dry-run] [--allow-commit-after-rc]
 #        scripts/release.sh <version> --resume <destinations> --candidate-run <run-id> [--dry-run]
 #
 #   scripts/release.sh 1.0.0
@@ -18,13 +18,17 @@
 # dispatches the publisher again for an existing tag, for the comma-separated destinations
 # given (github, modrinth, hangar) and the candidate run that built the tag.
 #
+# A stable X.Y.Z must be cut from the same commit as its highest vX.Y.Z-rc.N on origin.
+# --allow-commit-after-rc lets it differ; use it only for a deliberate exception.
+#
 # Why this exists rather than `git tag && git push`: a tag is the only irreversible step
 # in the release process. Once approved it publishes to two registries, and unpublishing
 # from them is far more work than deleting a tag. The checks below are the accidents that
 # are easy to have and expensive to undo - tagging from a linked worktree that is parked
 # on an old commit, tagging a stale main, tagging with uncommitted work in the tree,
 # tagging a commit CI has not passed, tagging an unsuffixed or -rc version below 1.0.0,
-# or tagging a stable version whose changelog section does not exist.
+# tagging a stable version whose changelog section does not exist, or tagging a stable
+# version on a commit its release candidate did not test.
 #
 # The tag grammar and the changelog lookup are copies of the ones in
 # release-candidate.yml, and scripts/tests/test_release_script.py fails if they drift
@@ -121,6 +125,72 @@ check_notes() {
     warn "no '## [$version]', '## [${version%%-*}]' or '## [Unreleased]' section;
        the release notes will read: No changelog section was written for this pre-release."
   fi
+}
+
+# ---------------------------------------------------------------------------
+# Release candidate promotion. An -rc.N tag promises that the same commit becomes the
+# unsuffixed release; the bytes differ only because each build embeds its own version
+# (N6-REL-03). latest_rc prints "<tag> <commit>" for the highest vX.Y.Z-rc.N on origin,
+# ordered by N as a number, or nothing. Annotated tags are peeled (^{}), so the commit
+# is compared, never the tag object.
+# ---------------------------------------------------------------------------
+latest_rc() {
+  local version="$1" refs sha ref name n best=-1 best_tag="" commit="" rc=0
+  refs="$(git ls-remote --tags origin "refs/tags/v$version-rc.*" 2>/dev/null)" || rc=$?
+  [ "$rc" -eq 0 ] || fail "could not list release candidates for $version on origin (git ls-remote exit $rc)."
+  while IFS=$'\t' read -r sha ref; do
+    [ -n "$ref" ] || continue
+    name="${ref#refs/tags/}"
+    name="${name%^\{\}}"
+    n="${name#"v$version-rc."}"
+    [[ "$n" =~ ^[0-9]+$ ]] && [ "$name" = "v$version-rc.$n" ] || continue
+    if [ "$((10#$n))" -gt "$best" ]; then
+      best="$((10#$n))"
+      best_tag="$name"
+    fi
+  done <<<"$refs"
+  [ -n "$best_tag" ] || return 0
+  # A lightweight tag has no ^{} line; its own SHA is the commit.
+  commit="$(printf '%s\n' "$refs" | awk -v ref="refs/tags/$best_tag^{}" '$2 == ref { print $1 }')"
+  [ -n "$commit" ] || commit="$(printf '%s\n' "$refs" | awk -v ref="refs/tags/$best_tag" '$2 == ref { print $1 }')"
+  echo "$best_tag $commit"
+}
+
+# Sets RC_CHECK, the line the summary prints. Pre-releases are not checked.
+check_rc_commit() {
+  local version="$1" sha="$2" allow="$3" found rc_tag rc_sha
+  RC_CHECK=""
+  if [ "$version" != "${version%%-*}" ]; then
+    [ "$allow" -eq 0 ] || warn "--allow-commit-after-rc has no effect on a pre-release."
+    return 0
+  fi
+  found="$(latest_rc "$version")" || exit 1
+  if [ -z "$found" ]; then
+    warn "no release candidate v$version-rc.N was found on origin.
+       $version will be released from ${sha:0:7} without having been tested as a release candidate."
+    RC_CHECK="no release candidate found on origin (warning)"
+    return 0
+  fi
+  read -r rc_tag rc_sha <<<"$found"
+  if [ "$rc_sha" = "$sha" ]; then
+    ok "v$version promotes $rc_tag (same commit ${sha:0:7})"
+    RC_CHECK="promotes $rc_tag (same commit ${sha:0:7})"
+    return 0
+  fi
+  if [ "$allow" -eq 0 ]; then
+    fail "v$version would tag $sha,
+     but its release candidate $rc_tag is $rc_sha.
+     A stable tag is cut from the commit its last release candidate tested.
+     Cut a new v$version-rc.N on ${sha:0:7} first, or rerun with
+     --allow-commit-after-rc to release a commit no release candidate tested."
+  fi
+  echo
+  echo "${RED}WARNING: --allow-commit-after-rc${RESET}"
+  echo "${RED}WARNING: v$version will tag $sha,${RESET}"
+  echo "${RED}WARNING: not $rc_sha, the commit $rc_tag tested.${RESET}"
+  echo "${RED}WARNING: no release candidate covers what changed between them.${RESET}"
+  echo
+  RC_CHECK="${RED}OVERRIDDEN${RESET} by --allow-commit-after-rc: ${sha:0:7} is not $rc_tag (${rc_sha:0:7})"
 }
 
 # ---------------------------------------------------------------------------
@@ -291,10 +361,11 @@ resume() {
 }
 
 main() {
-  local version="" dry_run=0 resume_destinations="" candidate_run=""
+  local version="" dry_run=0 allow_after_rc=0 resume_destinations="" candidate_run=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --dry-run) dry_run=1 ;;
+      --allow-commit-after-rc) allow_after_rc=1 ;;
       --resume)
         [ "$#" -ge 2 ] || { echo "--resume takes a destination list." >&2; exit 2; }
         resume_destinations="$2"; shift ;;
@@ -309,13 +380,15 @@ main() {
   done
 
   if [ -z "$version" ]; then
-    echo "Usage: scripts/release.sh <version> [--dry-run]" >&2
+    echo "Usage: scripts/release.sh <version> [--dry-run] [--allow-commit-after-rc]" >&2
     echo "       scripts/release.sh <version> --resume <destinations> --candidate-run <run-id> [--dry-run]" >&2
     exit 2
   fi
   if [ -n "$resume_destinations" ] || [ -n "$candidate_run" ]; then
     [ -n "$resume_destinations" ] && [ -n "$candidate_run" ] \
       || { echo "--resume and --candidate-run are used together." >&2; exit 2; }
+    [ "$allow_after_rc" -eq 0 ] \
+      || { echo "--allow-commit-after-rc applies only when cutting a tag, not to --resume." >&2; exit 2; }
     resume "$version" "$resume_destinations" "$candidate_run" "$dry_run"
     return
   fi
@@ -396,7 +469,11 @@ main() {
   # 8. The changelog gate release-candidate.yml applies, applied here first.
   check_notes "$version"
 
-  # 9. Show what is about to happen. Everything above this line is reversible;
+  # 9. A stable version promotes its highest release candidate: same commit, or the
+  #    explicit override. Step 5 made HEAD equal origin/main, so HEAD is what gets tagged.
+  check_rc_commit "$version" "$local_sha" "$allow_after_rc"
+
+  # 10. Show what is about to happen. Everything above this line is reversible;
   #    everything below is not.
   local channel
   case "$version" in
@@ -409,6 +486,13 @@ main() {
   echo "  tag      $tag"
   echo "  commit   $(git log -1 --format='%h %s')"
   echo "  channel  $channel"
+  if [ -n "$RC_CHECK" ]; then
+    echo "  rc       $RC_CHECK"
+    echo "  shared   if $tag is the highest stable version on each destination, it takes the"
+    echo "           GitHub Latest marker and the Hangar main page, and the Modrinth description"
+    echo "           check asks for a paste when the public body differs. Publish Release"
+    echo "           decides each one from that destination's live inventory."
+  fi
   echo
   echo "  release notes:"
   if [ -n "$NOTES_SECTION" ]; then
@@ -434,7 +518,7 @@ main() {
   read -r -p "Type the tag to confirm: " confirm
   [ "$confirm" = "$tag" ] || fail "confirmation did not match. Nothing was tagged."
 
-  # 10. Tag, then push that one tag by name. The tag is created locally first so a
+  # 11. Tag, then push that one tag by name. The tag is created locally first so a
   #     failed push leaves something to inspect and delete rather than a
   #     half-published state. GitHub fires no tag push events when more than three
   #     tags are pushed at once, so never push --tags.
