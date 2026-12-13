@@ -37,7 +37,8 @@
 # the log carries a linkage error, a failed save or a stack trace naming our package - and, with
 # BOT_JAR, if any step of the scripted session did not produce exactly the line it should.
 # The full server log is left at $WORKDIR/server.log, and each bot run's output at
-# $WORKDIR/bot-<n>.log, for the caller to upload as an artifact.
+# $WORKDIR/bot-<n>.log, for the caller to upload as an artifact. A passing run also
+# leaves $WORKDIR/evidence.json, which CI uploads with them; a failed run leaves none.
 
 set -euo pipefail
 
@@ -555,8 +556,9 @@ fi
 # advisory - they run on every pull request but are not in main's required-check list - so
 # they are a signal, not a gate.
 #
-# The third line is the valuable one: it catches the SHIPPED config.yml drifting away from
-# the code defaults, which the unit tests can only compare file-to-file.
+# The valuable check is the validation-warning one further down, after the storage block:
+# it catches the SHIPPED config.yml drifting away from the code defaults, which the unit
+# tests can only compare file-to-file.
 # Only without BOT_JAR: with it, the script wrote config.yml itself, so its presence proves
 # nothing about the jar.
 if [[ -z "$BOT_JAR" ]]; then
@@ -570,9 +572,11 @@ grep -q 'Configuration loaded:' server.log || fail "The configuration never load
 # so it proves the read at enable ran, not that a file was found.
 grep -q 'Storage loaded:' server.log || fail "Storage never loaded."
 
-# Nobody joins, so nothing is dirty - but shutdown writes unconditionally, which is what
-# makes the file's presence after the graceful stop proof that the final synchronous save
-# ran rather than being skipped or lost to a cancelled async task.
+# On the boot-only legs nobody joins, so nothing is dirty - but shutdown writes
+# unconditionally, which is what makes the file's presence after the graceful stop proof
+# that the final synchronous save ran rather than being skipped or lost to a cancelled
+# async task. On the bot legs the flush interval and the kick may already have written it,
+# so there its presence proves little; the cooldown-expires check below is the proof.
 [[ -f "plugins/SessionPulse/data.yml" ]] \
     || fail "data.yml was not written at shutdown - the final synchronous save did not run."
 
