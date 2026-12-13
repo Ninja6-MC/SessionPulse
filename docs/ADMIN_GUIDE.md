@@ -42,7 +42,7 @@ and all three platforms on 1.21.11, have gameplay checks in CI; 1.20.4 Paper and
 have startup checks. Purpur is a Paper fork; the plugin is expected to run there, but CI
 does not test it. Pre-releases before 1.0.0 claim fewer 26.x versions: check the
 changelog for the version you install. The README states how long 1.x keeps the older
-versions supported.
+versions supported and what a patch, minor and major release may change.
 
 When upgrading an existing server to a 26.x version, back up its world and plugin data
 first, install Java 25, and retain your SessionPulse configuration and data files. Check
@@ -53,12 +53,16 @@ and Spigot only, since one version's filters cannot express a separate Minecraft
 for Folia.
 
 Download `SessionPulse-<version>.jar` from
-[GitHub Releases](https://github.com/Ninja6-MC/SessionPulse/releases). Every version
-before 1.0.0 is a pre-release and is listed there marked *Pre-release*; 1.0.0 will be the
-first stable one, so expect configuration keys and behaviour to change between versions
-until then, and read the changelog before upgrading. Alpha builds are published as GitHub
-pre-releases, as Modrinth alpha versions and to Hangar's Alpha channel, which Hangar
-hides by default; beta builds go to Modrinth's beta and Hangar's Beta channels.
+[GitHub Releases](https://github.com/Ninja6-MC/SessionPulse/releases). SessionPulse is
+stable from 1.0.0: a version without a suffix is a stable release, and the one marked
+*Latest* is the highest of them. A version with an `-alpha.N`, `-beta.N` or `-rc.N` suffix
+is a pre-release, marked *Pre-release*, and every version before 1.0.0 is one; a
+pre-release carries no compatibility promise, so read the changelog before upgrading
+to one. Alpha builds are published as Modrinth alpha versions and to Hangar's
+Alpha channel, which Hangar hides by default; beta and release-candidate builds go to
+Modrinth's beta and Hangar's Beta channels, and stable builds to Modrinth's release and
+Hangar's Release channels. See the README for what a patch, minor and major release may
+change.
 
 Each jar on GitHub Releases has a `.sha256` file beside it. Download both into the same
 directory and check the jar before installing it:

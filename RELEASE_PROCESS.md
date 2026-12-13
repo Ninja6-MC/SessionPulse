@@ -104,8 +104,12 @@ Notes on the table:
    ./gradlew test
    ```
 3. Update `CHANGELOG.md`. A stable release needs a `## [X.Y.Z]` section, merged to `main`
-   before tagging. Date the `## [X.Y.Z]` heading in that same pull request; the extractor
-   matches the heading with or without a date, so an undated one still releases.
+   before tagging. The extractor matches the heading with or without a date, so an undated
+   one still releases. Date the `## [X.Y.Z]` heading in that same pull request only when no
+   release candidate will precede the stable tag. When one does, leave the heading
+   undated: dating it afterwards is a commit after the candidate, which moves the stable
+   tag off the candidate's commit, and `scripts/release.sh` refuses that. The tag and the
+   GitHub release carry the date instead.
 
    Pre-releases take their notes from the base version's section once it exists. For a
    `vX.Y.Z-*` tag the extractor tries `## [X.Y.Z-pre.N]`, then `## [X.Y.Z]`, then
