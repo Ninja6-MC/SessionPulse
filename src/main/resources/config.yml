@@ -22,6 +22,14 @@
 # "rejects" means there.
 # ==============================================================================
 
+# The layout of this file, so a later release can tell an old file from a new
+# one when it adds or moves a key. Leave it as it is: it is not the plugin's
+# version, and SessionPulse never rewrites this file. A file without it is read
+# as a pre-1.0 file, the way it always was. A number newer than this build
+# understands loads every setting the build recognises and logs one warning
+# naming both numbers.
+config-version: 1
+
 tracking:
   # Hours a player must be offline before their counted window resets to zero.
   # This is the setting that makes "four hours" mean four hours: milestones and

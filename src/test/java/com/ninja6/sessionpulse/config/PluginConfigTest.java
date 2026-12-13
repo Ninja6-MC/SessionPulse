@@ -188,6 +188,8 @@ class PluginConfigTest {
         // and caught half of them - so the boot leg matches on the key instead, and this
         // test is what makes that safe to rely on.
         List<String> malformed = List.of(
+                "config-version: abc",
+                "config-version: 2",
                 "tracking:\n  window-reset-hours: abc",
                 "tracking:\n  window-reset-hours: 8.7",
                 "tracking:\n  window-reset-hours: 99999999999999",
@@ -222,7 +224,8 @@ class PluginConfigTest {
             assertFalse(warnings.isEmpty(), () -> "produced no warning at all:\n" + yaml);
             for (String warning : warnings) {
                 seen++;
-                assertTrue(warning.matches("^(tracking|messages|reminders|enforcement)\\.[a-z-]+.*"),
+                assertTrue(warning.matches(
+                        "^(config-version|(tracking|messages|reminders|enforcement)\\.[a-z-]+).*"),
                         "Every warning must open with the config key it is about, because "
                                 + "smoke-test.sh matches on that shape: " + warning);
             }

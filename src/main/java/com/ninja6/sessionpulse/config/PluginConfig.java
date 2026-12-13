@@ -124,6 +124,19 @@ public final class PluginConfig {
 
     private static final String MILESTONES = "reminders.milestones";
 
+    /**
+     * The layout of config.yml this build reads, stamped in the shipped file as
+     * {@link #VERSION}.
+     *
+     * <p>Bump it, and the shipped file's value with it, when a key is added, moved or renamed
+     * in a way a reader has to tell apart. It is not the plugin's release number. A file
+     * without the key is a 0.x file and reads as {@link #UNVERSIONED}.
+     */
+    static final int CONFIG_VERSION = 1;
+    /** What {@link #configVersion()} reports for a file that has no version: a 0.x file. */
+    static final int UNVERSIONED = 0;
+    static final String VERSION = "config-version";
+
     /** The chat prefix. Applies to every chat line, not only reminders. */
     static final String PREFIX = "messages.prefix";
     /**
@@ -133,6 +146,7 @@ public final class PluginConfig {
      */
     static final String LEGACY_PREFIX = "reminders.prefix";
 
+    private final long configVersion;
     private final int windowResetHours;
     private final AfkMode afkMode;
     private final int afkIdleSeconds;
@@ -150,6 +164,7 @@ public final class PluginConfig {
      *               standalone {@code YamlConfiguration} in every test. Never {@code null}
      */
     public PluginConfig(ConfigurationSection config) {
+        this.configVersion = readVersion(config);
         this.windowResetHours = clamped(config, "tracking.window-reset-hours",
                 DEFAULT_WINDOW_RESET_HOURS, MIN_WINDOW_RESET_HOURS, MAX_WINDOW_RESET_HOURS);
         this.afkMode = enumValue(config, "tracking.afk.mode", AfkMode.AUTO,
@@ -181,6 +196,47 @@ public final class PluginConfig {
                 clamped(config, "enforcement.cooldown-minutes",
                         DEFAULT_ENFORCEMENT_COOLDOWN_MINUTES,
                         MIN_ENFORCEMENT_COOLDOWN_MINUTES, MAX_ENFORCEMENT_COOLDOWN_MINUTES));
+    }
+
+    // -----------------------------------------------------------------------------
+    // Version
+    // -----------------------------------------------------------------------------
+
+    /**
+     * Reads {@code config-version} and names a value this build cannot use.
+     *
+     * <p>Presence is tested with {@code contains(path, true)}, for the same reason as
+     * {@link #readPrefix}: the shipped file, which {@code JavaPlugin#getConfig()} carries as
+     * its defaults, has the key, so a plain {@code get} would make every 0.x file look
+     * current. A file without it is a 0.x file and is read as before, silently.
+     *
+     * <p>A newer version is read as far as this build can and says so once, naming both
+     * numbers. Nothing here writes the file, and neither does the plugin: it calls
+     * {@code saveDefaultConfig()}, which never replaces an existing file, and never
+     * {@code saveConfig()}. A value that is not a whole number of at least 1 is read as
+     * {@link #CONFIG_VERSION}, with a warning, as {@code schema-version} is in data.yml.
+     *
+     * <p>No setting is read differently by version yet. In particular the
+     * {@code reminders.prefix} fallback applies at every version, because an operator can
+     * copy an old key into a stamped file.
+     */
+    private long readVersion(ConfigurationSection config) {
+        if (!config.contains(VERSION, true)) {
+            return UNVERSIONED;
+        }
+        Object written = config.get(VERSION);
+        Long version = asLong(written);
+        if (version == null || version < 1L) {
+            warnings.add(VERSION + " is '" + written + "', which is not a whole number of at "
+                    + "least 1. Reading the file as version " + CONFIG_VERSION + ".");
+            return CONFIG_VERSION;
+        }
+        if (version > CONFIG_VERSION) {
+            warnings.add(VERSION + " is " + written + ", but this build understands version "
+                    + CONFIG_VERSION + " at most. Loading the settings it recognises and "
+                    + "ignoring the rest; config.yml is not changed.");
+        }
+        return version;
     }
 
     // -----------------------------------------------------------------------------
@@ -562,6 +618,17 @@ public final class PluginConfig {
     // Accessors. Record-style, no `get` prefix, matching SessionPulsePlugin#notifier()
     // and #scheduler() and the four records this class returns.
     // -----------------------------------------------------------------------------
+
+    /**
+     * The {@code config-version} the file was read as.
+     *
+     * @return {@link #UNVERSIONED} for a file without the key; the value written when it
+     *         is a whole number of at least 1, including one newer than
+     *         {@link #CONFIG_VERSION}; otherwise {@link #CONFIG_VERSION}
+     */
+    public long configVersion() {
+        return configVersion;
+    }
 
     /**
      * Offline gap, in hours, that starts a fresh counted window.
