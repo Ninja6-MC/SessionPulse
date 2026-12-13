@@ -302,6 +302,45 @@ public final class Notifier {
         return LEGACY.serialize(renderLine(miniMessage, placeholders));
     }
 
+    /** The markup the boot check renders: a hex colour, a named colour and two resets. */
+    static final String LEGACY_CHECK = "<color:#ff8800>Legacy serializer</color> <green>ready</green>.";
+
+    /** What {@link #LEGACY} must produce for {@link #LEGACY_CHECK}, character for character. */
+    static final String LEGACY_CHECK_EXPECTED = "§x§f§f§8§8§0§0Legacy serializer§r §aready§r.";
+
+    /** The line the boot check logs once the render has been verified. Plain text. */
+    public static final String LEGACY_CHECK_READY = "Legacy serializer ready.";
+
+    /**
+     * Boot check for the relocated legacy serializer; not a reminder channel.
+     *
+     * <p>Renders {@link #LEGACY_CHECK} through {@link #legacy} and compares the result with
+     * the expected section-sign text, so the line it returns is plain text and still proves
+     * the serializer resolved. A serializer that does not resolve throws a linkage error out
+     * of the render; one that renders anything else throws here.
+     *
+     * @return {@link #LEGACY_CHECK_READY}, for the caller to log
+     * @throws IllegalStateException if the render is not {@link #LEGACY_CHECK_EXPECTED}
+     */
+    public String legacyCheck() {
+        return verifyLegacyCheck(legacy(LEGACY_CHECK, Placeholders.none()));
+    }
+
+    /** {@link #legacyCheck()}'s comparison, separate so a wrong render can be tested. */
+    static String verifyLegacyCheck(String rendered) {
+        if (!LEGACY_CHECK_EXPECTED.equals(rendered)) {
+            throw new IllegalStateException("Legacy serializer check failed: expected "
+                    + escapeSectionSigns(LEGACY_CHECK_EXPECTED) + " but rendered "
+                    + escapeSectionSigns(rendered) + ".");
+        }
+        return LEGACY_CHECK_READY;
+    }
+
+    /** Section signs written as {@code &}, so the failure message itself stays plain text. */
+    private static String escapeSectionSigns(String text) {
+        return text == null ? "null" : text.replace(LegacyComponentSerializer.SECTION_CHAR, '&');
+    }
+
     /**
      * Boot linkage probe; not a reminder channel.
      *
