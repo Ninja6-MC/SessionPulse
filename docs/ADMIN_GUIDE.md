@@ -55,7 +55,7 @@ for Folia.
 Download `SessionPulse-<version>.jar` from
 [GitHub Releases](https://github.com/Ninja6-MC/SessionPulse/releases). SessionPulse is
 stable from 1.0.0: a version without a suffix is a stable release, and the one marked
-*Latest* is the newest of them. A version with an `-alpha.N`, `-beta.N` or `-rc.N` suffix
+*Latest* is the highest of them. A version with an `-alpha.N`, `-beta.N` or `-rc.N` suffix
 is a pre-release, marked *Pre-release*, and every version before 1.0.0 is one; a
 pre-release carries no compatibility promise, so read the changelog before upgrading
 to one. Alpha builds are published as Modrinth alpha versions and to Hangar's

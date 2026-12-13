@@ -22,12 +22,12 @@ The public surface is what a server owner or a player touches:
   [Configuration Reference](https://github.com/Ninja6-MC/SessionPulse/blob/main/docs/CONFIG.md) documents, such as `reminders.prefix` for
   `messages.prefix`;
 - the layout recorded by `config-version` in `config.yml` and by `schema-version` in
-  `data.yml`;
+  `data.yml`: a number may rise, but a file from an earlier 1.x release keeps loading;
 - the `/spulse` command, its subcommands and the `/sessionpulse` alias;
 - the permission nodes `sessionpulse.use`, `sessionpulse.admin` and `sessionpulse.exempt`,
-  and what each grants;
+  what each grants, and its default and children;
 - the message placeholders `<player>`, `<hours>`, `<minutes>` and `<cooldown>`;
-- the Minecraft versions, server platforms and Java runtimes in [Requirements](#requirements).
+- the Minecraft versions, server platforms and Java runtimes under Requirements below.
 
 Log lines, the comments in the default `config.yml`, the wording of the built-in messages
 and the plugin's internal classes are not part of it, and may change in any release.
@@ -35,17 +35,16 @@ and the plugin's internal classes are not part of it, and may change in any rele
 | Release | May change |
 | --- | --- |
 | Patch (1.0.x) | Bug fixes, security fixes and documentation. Behaviour that contradicted the documentation is corrected to match it. A patch release adds nothing to the surface above, except support for a newer Minecraft version under the support policy below. |
-| Minor (1.x.0) | Everything a patch may, plus additions: new configuration keys, commands, permission nodes and placeholders, and newer Minecraft versions. A `config.yml` and `data.yml` that worked on an earlier 1.x release keep loading and behaving the same without edits. A key or fallback that will be removed in 2.0.0 is announced in the changelog, and the plugin logs a warning where it can detect that it is still in use. |
-| Major (2.0.0) | Removals and incompatible changes: removing or renaming configuration keys and fallbacks (the `reminders.prefix` fallback is removed in 2.0.0), changing how a key is read, changing the file layouts, removing commands, permission nodes or placeholders, and dropping a Minecraft version or Java 21. Each is announced in the changelog and the README one minor release ahead where the plugin can know it. |
+| Minor (1.x.0) | Everything a patch may, plus additions: new configuration keys, commands, permission nodes and placeholders, and newer Minecraft versions. A minor release may raise `config-version` or `schema-version` when it adds or moves a key, as long as a `config.yml` and `data.yml` that worked on an earlier 1.x release keep loading and behaving the same without edits. A key or fallback that will be removed in 2.0.0 is announced in the changelog, and the plugin logs a warning where it can detect that it is still in use. |
+| Major (2.0.0) | Removals and incompatible changes: removing or renaming configuration keys and fallbacks (the `reminders.prefix` fallback is removed in 2.0.0), changing how a key is read, incompatible changes to the file layouts, removing commands, permission nodes or placeholders, and dropping a Minecraft version or Java 21. Each is announced in the changelog and the README one minor release ahead. |
 
-The support matrix and the support policy for 1.x are under [Requirements](#requirements).
+The support matrix and the support policy for 1.x are under Requirements below.
 
 ### Pre-releases
 
 A version with an `-alpha.N`, `-beta.N` or `-rc.N` suffix is a pre-release, published
-ahead of the stable version it precedes. A release candidate (`-rc.N`) is built from the
-commit the stable release is tagged on; the stable version is built again from its own
-tag, so the two JARs are not byte-identical. Pre-releases are never GitHub's *Latest*
+ahead of the stable version it precedes. The stable version is tagged on the commit of its last release
+candidate and built again from its own tag, so the two JARs are not byte-identical. Pre-releases are never GitHub's *Latest*
 release, and a later pre-release never takes the store pages from an earlier stable
 version.
 
@@ -124,7 +123,7 @@ upgrading a server that depends on it.
 
 1. Download the jar from
    [GitHub Releases](https://github.com/Ninja6-MC/SessionPulse/releases). Pre-releases
-   are listed there too, marked *Pre-release*; the one marked *Latest* is the newest stable
+   are listed there too, marked *Pre-release*; the one marked *Latest* is the highest stable
    version. The same builds are published to Modrinth and Hangar.
 2. Drop it into your server's `plugins/` directory and start the server.
 3. `plugins/SessionPulse/config.yml` is generated on that first start, with every setting

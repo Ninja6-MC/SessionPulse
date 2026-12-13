@@ -9,12 +9,13 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0]
 
-The first stable release. It is the version to upgrade to from 0.1.0 or any 0.2.0
-pre-release: a `config.yml` and `data.yml` from those versions load as they are. The first
-start logs a warning about `reminders.prefix`, described below, and needs nothing else.
+The first stable release. It is the version to upgrade to from 0.1.0-rc.1 or any 0.2.0
+pre-release: a `config.yml` and `data.yml` from those versions load as they are. Every
+start and `/spulse reload` logs a warning about `reminders.prefix`, described below, until
+that key is moved; nothing else is needed.
 
 ### Added
-- The compatibility promise in the README: what a patch, minor and major 1.x release may
+- The compatibility promise in the README: what a 1.x patch or minor release and 2.0.0 may
   change in the configuration keys, the file layouts, the commands, the permission nodes,
   the placeholders and the supported Minecraft and Java versions. 1.0.0 is stable; the
   `-alpha`, `-beta` and `-rc` versions before a stable release are pre-releases.
@@ -33,11 +34,13 @@ start logs a warning about `reminders.prefix`, described below, and needs nothin
 ### Changed
 - The chat prefix setting is now `messages.prefix`, in a new top-level `messages` section,
   because it applies to every chat line the plugin sends and not only to reminders. The
-  old `reminders.prefix` still works for every 1.x release and is removed in 2.0.0: a
-  config that sets only the old key uses it and logs one line naming `messages.prefix`,
-  on every start and reload until it is moved. If both are set, `messages.prefix` wins and
-  the log says `reminders.prefix` is ignored. `config.yml` is never rewritten, so move the
-  value by hand.
+  old `reminders.prefix` still works: a config that sets only the old key uses it and logs
+  one line naming `messages.prefix`, on every start and reload until it is moved. If both
+  are set, `messages.prefix` wins and the log says `reminders.prefix` is ignored.
+
+### Deprecated
+- `reminders.prefix` is removed in 2.0.0 and works for every 1.x release until then.
+  `config.yml` is never rewritten, so move the value to `messages.prefix` by hand.
 
 ### Fixed
 - Death screens pause counted time immediately in every AFK mode except `OFF`,
