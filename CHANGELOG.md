@@ -14,6 +14,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 - The 1.x support policy in the README: Minecraft 1.20.4 to 1.21.11 on Java 21 stay
   supported for every 1.x release, and dropping a Minecraft version or Java 21 is a
   2.0.0 change announced one minor release ahead.
+- A top-level `config-version: 1` in the default `config.yml`, recording the layout of the
+  file. A file without it is read as before, silently. A file with a newer version than the
+  plugin understands loads every setting it recognises and logs one warning naming both
+  numbers; the plugin never rewrites it.
 
 ### Changed
 - The chat prefix setting is now `messages.prefix`, in a new top-level `messages` section,

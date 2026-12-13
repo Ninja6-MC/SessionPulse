@@ -66,6 +66,34 @@ After loading, the log carries one summary line of the form
 worth reading after every edit: it is the quickest confirmation that the number of
 milestones you expect survived.
 
+### The file's version: `config-version`
+
+| Key | Type | Default |
+| --- | --- | --- |
+| `config-version` | whole number | `1` |
+
+The top-level `config-version` records which layout of `config.yml` the file follows, so
+a later release can tell an old file from a new one when it adds, moves or renames a
+key. It is not the plugin's version number and changes only when the layout does. Leave
+it as shipped. SessionPulse never writes `config.yml` itself, except to create it when it
+is missing, so the number in your file is always the one you or the shipped file put
+there.
+
+| `config-version` in your file | What happens |
+| --- | --- |
+| Absent | A file from before 1.0.0. Read exactly as before, silently. No warning. |
+| `1` | The current layout. Read normally. |
+| A whole number above `1` | Written by a newer SessionPulse. Every setting this build recognises is loaded and the rest are ignored, with one warning naming your number and the newest this build understands. The file is not changed. |
+| Anything else: text, a fraction, `0` or a negative number | Read as version `1`, with a warning quoting the value. |
+
+As with every other key, presence is judged by your file alone: the shipped defaults
+behind it do not make a missing `config-version` look present. The check runs on startup
+and on every `/spulse reload`.
+
+The version does not change how any setting is read yet. In particular, the
+`reminders.prefix` fallback described in [section 5](#5-messages) applies whatever the
+version, including in a file stamped `1`.
+
 ---
 
 ## 2. When the file cannot be parsed
