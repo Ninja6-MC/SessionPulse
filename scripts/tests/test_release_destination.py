@@ -430,6 +430,57 @@ class ReleaseDestinationTest(unittest.TestCase):
             destination.hangar({**MANIFEST, "hangar_channel": "Beta"}, "SessionPulse", self.directory)
         self.assertEqual(destination.hangar({**MANIFEST, "hangar_channel": "Beta"}, "SessionPulse", self.directory, True), "absent")
 
+    def stable(self, version):
+        """The stable 1.0.0 candidate, its manifest and its existing Modrinth or Hangar entry."""
+        (self.directory / "release-notes.md").write_text("Notes\n")
+        jar = "SessionPulse-1.0.0.jar"
+        manifest = {**MANIFEST, "tag": "v1.0.0", "version": "1.0.0", "channel": "release", "hangar_channel": "Release",
+                    "files": {jar: hashlib.sha256(b"candidate").hexdigest()}}
+        version = copy.deepcopy(version)
+        version["version_number" if "version_number" in version else "name"] = "1.0.0"
+        if "files" in version:
+            version["version_type"] = "release"
+            version["files"][0]["filename"] = jar
+        else:
+            version["channel"]["name"] = "Release"
+            version["downloads"]["PAPER"]["fileInfo"]["name"] = jar
+        return manifest, version
+
+    @patch.object(destination.urllib.request, "urlopen")
+    @patch.object(destination, "request")
+    def test_stable_modrinth_release_is_complete_and_a_beta_type_conflicts(self, request, urlopen):
+        urlopen.return_value.__enter__.return_value = io.BytesIO(b"candidate")
+        manifest, version = self.stable(self.modrinth_version())
+        request.side_effect = [(200, [version]), (200, version)]
+        self.assertEqual(destination.modrinth(manifest, "sessionpulse", self.directory), "complete")
+        for wrong in ("beta", "alpha"):
+            with self.subTest(version_type=wrong):
+                version["version_type"] = wrong
+                request.side_effect = [(200, [version]), (200, version)]
+                with self.assertRaisesRegex(ValueError, "conflicts with candidate"):
+                    destination.modrinth(manifest, "sessionpulse", self.directory)
+        # A beta candidate never matches a version published as a release either.
+        version["version_type"] = "release"
+        request.side_effect = [(200, [version]), (200, version)]
+        with self.assertRaisesRegex(ValueError, "conflicts with candidate"):
+            destination.modrinth({**manifest, "channel": "beta"}, "sessionpulse", self.directory)
+
+    @patch.object(destination.urllib.request, "urlopen")
+    @patch.object(destination, "request")
+    def test_stable_hangar_release_is_complete_and_a_beta_channel_conflicts(self, request, urlopen):
+        urlopen.return_value.__enter__.return_value = io.BytesIO(b"candidate")
+        manifest, version = self.stable(self.hangar_version())
+        request.return_value = (200, version)
+        self.assertEqual(destination.hangar(manifest, "SessionPulse", self.directory), "complete")
+        for wrong in ("Beta", "Alpha", "release"):
+            with self.subTest(channel=wrong):
+                version["channel"]["name"] = wrong
+                with self.assertRaisesRegex(ValueError, "Hangar channel conflicts"):
+                    destination.hangar(manifest, "SessionPulse", self.directory)
+        version["channel"]["name"] = "Release"
+        with self.assertRaisesRegex(ValueError, "Hangar channel conflicts"):
+            destination.hangar({**manifest, "hangar_channel": "Beta"}, "SessionPulse", self.directory)
+
     @patch.object(destination.urllib.request, "urlopen")
     @patch.object(destination, "request")
     def test_hangar_incidental_metadata_differences_do_not_block_public_candidate(self, request, urlopen):
