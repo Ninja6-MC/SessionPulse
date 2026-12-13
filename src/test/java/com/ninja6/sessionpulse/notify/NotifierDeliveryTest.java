@@ -58,7 +58,7 @@ class NotifierDeliveryTest {
 
     private final RecordingAudience audience = new RecordingAudience();
     private final Notifier notifier = new Notifier(() -> NotifyFixture.parse(
-            "reminders:\n  prefix: \"<gray>P</gray> \"\n"), player -> audience);
+            "messages:\n  prefix: \"<gray>P</gray> \"\n"), player -> audience);
 
     @Test
     @DisplayName("each delivery method makes exactly its own call")

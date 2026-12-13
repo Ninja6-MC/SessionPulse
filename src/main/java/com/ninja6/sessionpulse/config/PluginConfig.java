@@ -124,6 +124,15 @@ public final class PluginConfig {
 
     private static final String MILESTONES = "reminders.milestones";
 
+    /** The chat prefix. Applies to every chat line, not only reminders. */
+    static final String PREFIX = "messages.prefix";
+    /**
+     * The chat prefix's name before 1.0.0, still read for every 1.x release.
+     *
+     * <p>Remove in 2.0.0, together with the fallback in {@link #readPrefix}.
+     */
+    static final String LEGACY_PREFIX = "reminders.prefix";
+
     private final int windowResetHours;
     private final AfkMode afkMode;
     private final int afkIdleSeconds;
@@ -151,7 +160,7 @@ public final class PluginConfig {
                 DEFAULT_FLUSH_INTERVAL_MINUTES,
                 MIN_FLUSH_INTERVAL_MINUTES, MAX_FLUSH_INTERVAL_MINUTES);
 
-        this.reminderPrefix = message(config, "reminders.prefix", DEFAULT_PREFIX);
+        this.reminderPrefix = readPrefix(config);
         this.milestones = readMilestones(config);
 
         this.overtime = new OvertimePolicy(
@@ -303,6 +312,38 @@ public final class PluginConfig {
         return fallback;
     }
 
+    /**
+     * Reads {@code messages.prefix}, falling back to {@code reminders.prefix}, its name
+     * before 1.0.0.
+     *
+     * <p>Presence is tested with {@code contains(path, true)}, which ignores defaults. In
+     * production the section is {@code JavaPlugin#getConfig()}, which carries the shipped
+     * file as its defaults, so a plain {@code get("messages.prefix")} always finds the
+     * shipped value and would hide the prefix in a 0.x server's own file.
+     *
+     * <p>Each case that involves the old key adds exactly one line naming
+     * {@code messages.prefix}, on every load, so a reload says it again. A malformed old
+     * value then gets the same validation and warning as a malformed new one, naming the
+     * key that was actually read.
+     *
+     * <p>TODO(2.0.0): remove the {@code reminders.prefix} fallback and read
+     * {@code messages.prefix} with {@link #message} alone. Announce the removal one minor
+     * release ahead.
+     */
+    private String readPrefix(ConfigurationSection config) {
+        boolean current = config.contains(PREFIX, true);
+        boolean legacy = config.contains(LEGACY_PREFIX, true);
+        if (legacy && current) {
+            warnings.add(LEGACY_PREFIX + " is ignored because " + PREFIX + " is set. Delete "
+                    + LEGACY_PREFIX + " from config.yml.");
+        } else if (legacy) {
+            warnings.add(LEGACY_PREFIX + " is now " + PREFIX + ". Using the value under "
+                    + LEGACY_PREFIX + "; move it to " + PREFIX + " in config.yml.");
+            return message(config, LEGACY_PREFIX, DEFAULT_PREFIX);
+        }
+        return message(config, PREFIX, DEFAULT_PREFIX);
+    }
+
     // -----------------------------------------------------------------------------
     // Milestones
     // -----------------------------------------------------------------------------
@@ -449,7 +490,7 @@ public final class PluginConfig {
      * A map value as text, exactly as written, or {@code null} when absent or blank.
      *
      * <p>Deliberately not trimmed. A trailing space in a message is a formatting choice -
-     * the shipped {@code reminders.prefix} ends in one - and this method is not the place
+     * the shipped {@code messages.prefix} ends in one - and this method is not the place
      * to overrule it.
      */
     private static String text(Map<?, ?> map, String key) {

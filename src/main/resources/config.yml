@@ -72,13 +72,18 @@ tracking:
   # a handful of scalars per player. Above 60 an hour of play can vanish.
   flush-interval-minutes: 5
 
-reminders:
-  # Prepended to every chat message this plugin sends. Set to "" for none.
+messages:
+  # Prepended to every chat line this plugin sends: reminders, and every
+  # /spulse reply to players and the console. Not to the action bar, titles or
+  # the kick screen. Set to "" for none.
   # Unlike a milestone, this cannot be skipped when it is malformed - it is the
   # only one of its kind - so an unusable prefix falls back to this exact
   # string and says so in the log.
+  # Before 1.0.0 this key was reminders.prefix. A file that still sets
+  # reminders.prefix keeps working and the log names this key.
   prefix: "<gray>[<aqua>SessionPulse</aqua>]</gray> "
 
+reminders:
   # One-time alerts, keyed by minute of the counted window. Any number of them:
   # this is a list, and "any number" is literal.
   #

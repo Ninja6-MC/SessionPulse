@@ -43,8 +43,9 @@ final class EnforceFixture {
      * No milestones, so every flush a test sees was asked for by enforcement.
      */
     static final String ENABLED = """
-            reminders:
+            messages:
               prefix: ""
+            reminders:
               milestones: []
             enforcement:
               enabled: true

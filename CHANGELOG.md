@@ -15,6 +15,13 @@ adheres to [Semantic Versioning](https://semver.org/).
   supported for every 1.x release, and dropping a Minecraft version or Java 21 is a
   2.0.0 change announced one minor release ahead.
 
+### Changed
+- The chat prefix setting is now `messages.prefix`, in a new top-level `messages` section,
+  because it applies to every chat line the plugin sends and not only to reminders. The
+  old `reminders.prefix` still works for every 1.x release: a config that sets only the
+  old key uses it and logs one line naming `messages.prefix`. If both are set,
+  `messages.prefix` wins and the log says `reminders.prefix` is ignored.
+
 ### Fixed
 - The startup check for the legacy serializer logs plain text, `Legacy serializer ready.`,
   instead of raw colour codes. The render is still checked on every start, and an

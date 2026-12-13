@@ -16,7 +16,7 @@ complete reference, including the failure behaviour the comments only summarise.
 2. [When the file cannot be parsed](#2-when-the-file-cannot-be-parsed)
 3. [Reloading](#3-reloading)
 4. [`tracking`](#4-tracking)
-5. [`reminders`](#5-reminders)
+5. [`messages`](#5-messages)
 6. [`reminders.milestones`](#6-remindersmilestones)
 7. [`reminders.overtime`](#7-remindersovertime)
 8. [`enforcement`](#8-enforcement)
@@ -151,11 +151,11 @@ trigger their own immediate write regardless of this interval.
 
 ---
 
-## 5. `reminders`
+## 5. `messages`
 
 | Key | Type | Default |
 | --- | --- | --- |
-| `reminders.prefix` | MiniMessage text | `<gray>[<aqua>SessionPulse</aqua>]</gray> ` |
+| `messages.prefix` | MiniMessage text | `<gray>[<aqua>SessionPulse</aqua>]</gray> ` |
 
 The prefix is prepended to **every chat line the plugin sends**: milestone chat
 messages, overtime reminders, and every `/spulse` reply — to players and to the
@@ -171,6 +171,12 @@ tag renders as literal text, a prefix containing `<player>` shows the tag verbat
 any reply that has no player to fill in — the header line of `/spulse top`, for
 example. Keep placeholders out of the prefix unless you are certain every line that
 carries it sets them.
+
+Before 1.0.0 this key was `reminders.prefix`. A file that still sets `reminders.prefix`
+keeps working for every 1.x release: the plugin uses that value and logs, on every start
+and reload, one line naming `messages.prefix`. If both keys are set, `messages.prefix` is
+used and the log says `reminders.prefix` is ignored. Move the value to `messages.prefix`
+and delete the old key; the fallback is removed in 2.0.0.
 
 ---
 
@@ -305,7 +311,7 @@ Which message gets which:
 
 | Message | Placeholders filled |
 | --- | --- |
-| `reminders.prefix` | Whatever the line it precedes fills in. |
+| `messages.prefix` | Whatever the line it precedes fills in. |
 | A milestone's `message`, `action-bar`, `title`, `subtitle` | `<player>`, `<hours>`, `<minutes>` |
 | `reminders.overtime.message` | `<player>`, `<hours>`, `<minutes>` |
 | `enforcement.kick-message`, on the disconnect screen | `<player>`, `<hours>`, `<minutes>` (the counted window that was reached), `<cooldown>` (the full cooldown) |
@@ -317,4 +323,4 @@ which looks like a bug to the player rather than a short window.
 
 A placeholder that the message does not support is not an error: MiniMessage renders
 the unknown tag as the literal text you typed. That is the mechanism behind the prefix
-caveat in [section 5](#5-reminders).
+caveat in [section 5](#5-messages).
