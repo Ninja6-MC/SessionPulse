@@ -366,8 +366,9 @@ jobs:
           java-version: ${{ matrix.java }}
           distribution: 'temurin'
 
-      # Numeric Spigot revisions pin all four source refs. The input digest keys the
-      # cache, so a source or BuildTools update cannot silently reuse older server bytes.
+      # Numeric Spigot revisions pin all four source refs. The BuildTools build and the
+      # input digest key the cache, so a source or BuildTools update cannot silently reuse
+      # older server bytes: a new pin always builds afresh with the pinned release asset.
       - name: Verify Spigot build inputs
         id: spigot-input
         if: matrix.platform == 'spigot'
@@ -385,19 +386,19 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/spigot-jar/spigot-${{ matrix.minecraft }}.jar
-          key: spigot-${{ matrix.minecraft }}-input-${{ steps.spigot-input.outputs.input_sha256 }}
+          key: spigot-${{ matrix.minecraft }}-buildtools-${{ steps.spigot-input.outputs.buildtools_build }}-input-${{ steps.spigot-input.outputs.input_sha256 }}
 
       - name: Build Spigot with BuildTools
         id: buildtools-run
         if: matrix.platform == 'spigot' && steps.spigot-cache.outputs.cache-matched-key == ''
         timeout-minutes: 30
         env:
-          BUILD: ${{ steps.spigot-input.outputs.buildtools_build }}
+          BUILDTOOLS_URL: ${{ steps.spigot-input.outputs.buildtools_url }}
           REVISION: ${{ steps.spigot-input.outputs.revision }}
           MC_VERSION: ${{ matrix.minecraft }}
         run: |
           mkdir -p "$RUNNER_TEMP/buildtools" "$RUNNER_TEMP/spigot-jar"
-          curl -fsSL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/buildtools/BuildTools.jar" "https://hub.spigotmc.org/jenkins/job/BuildTools/$BUILD/artifact/target/BuildTools.jar"
+          curl -fsSL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/buildtools/BuildTools.jar" "$BUILDTOOLS_URL"
           python3 scripts/spigot-input.py --minecraft "$MC_VERSION" --buildtools "$RUNNER_TEMP/buildtools/BuildTools.jar"
           cd "$RUNNER_TEMP/buildtools"
           java -jar BuildTools.jar --rev "$REVISION" --compile SPIGOT --output-dir "$RUNNER_TEMP/spigot-jar" --final-name "spigot-$MC_VERSION.jar"
@@ -410,7 +411,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/spigot-jar/spigot-${{ matrix.minecraft }}.jar
-          key: spigot-${{ matrix.minecraft }}-input-${{ steps.spigot-input.outputs.input_sha256 }}
+          key: spigot-${{ matrix.minecraft }}-buildtools-${{ steps.spigot-input.outputs.buildtools_build }}-input-${{ steps.spigot-input.outputs.input_sha256 }}
 
       # The jar the build job already produced, rather than a second build. This is the
       # artifact a release would ship, so it is the one that has to boot.

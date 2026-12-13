@@ -159,9 +159,10 @@ if [[ ! -f "$SERVER_JAR" && "$PLATFORM" == "spigot" ]]; then
         exit 1
     fi
     echo "==> Building spigot $MC_VERSION with BuildTools (10-25 minutes on the first run)"
+    # SpigotMC publishes each BuildTools build as a GitHub release tagged build/b<N>.
     BT_JSON="$(curl -fsS --retry 3 --retry-delay 5 -m 60 \
-        'https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/api/json?tree=number')"
-    BT_BUILD="$(printf '%s' "$BT_JSON" | grep -oE '"number":[0-9]+' | grep -oE '[0-9]+' || true)"
+        'https://api.github.com/repos/SpigotMC/BuildTools/releases/latest')"
+    BT_BUILD="$(printf '%s' "$BT_JSON" | grep -oE '"tag_name": *"build/b[0-9]+"' | grep -oE '[0-9]+"$' | tr -d '"' || true)"
     if [[ -z "$BT_BUILD" ]]; then
         echo "error: could not resolve the latest BuildTools build" >&2
         exit 1
@@ -171,7 +172,7 @@ if [[ ! -f "$SERVER_JAR" && "$PLATFORM" == "spigot" ]]; then
     mkdir -p "$BT_DIR"
     if [[ ! -f "$BT_JAR" ]]; then
         curl -fsSL --retry 3 --retry-delay 5 -o "$BT_JAR.tmp" \
-            "https://hub.spigotmc.org/jenkins/job/BuildTools/$BT_BUILD/artifact/target/BuildTools.jar"
+            "https://github.com/SpigotMC/BuildTools/releases/download/build/b$BT_BUILD/BuildTools.jar"
         mv "$BT_JAR.tmp" "$BT_JAR"
     fi
     echo "    BuildTools build $BT_BUILD"
