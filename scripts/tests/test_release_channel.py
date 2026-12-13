@@ -3,9 +3,11 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +40,13 @@ def run_block(text, step):
     """The literal `run: |` script of the named workflow step, dedented."""
     match = re.search(rf"- name: {re.escape(step)}\n(.*?)\n\s+run: \|\n(.*?)\n(?=\s+- name: |\S)", text, re.S)
     return match.group(1), textwrap.dedent(match.group(2))
+
+
+def job_env(text, job):
+    """The job-level `env:` mapping lines of the named workflow job."""
+    match = re.search(rf"\n  {re.escape(job)}:\n(.*?)(?=\n  [\w-]+:\n|\Z)", text, re.S)
+    env = re.search(r"\n    env:\n((?:      .*\n?)+)", match.group(1))
+    return [line.strip() for line in env.group(1).splitlines()]
 
 
 def step_body(text, step):
@@ -80,13 +89,41 @@ class ChannelMappingSourceTest(unittest.TestCase):
         self.assertIn("version-type: ${{ needs.plan.outputs.channel }}", step_body(text, "Publish Modrinth if absent"))
         self.assertEqual(text.count("version-type:"), 1)
 
+    def test_hangar_publish_channel_is_the_planned_hangar_channel(self):
+        # build.gradle.kts falls back to Release without the property, so a missing flag or
+        # a job env pointed at the Modrinth channel would publish pre-releases as Release.
+        text = PUBLISHER.read_text()
+        self.assertIn('-PhangarChannel="$HANGAR_CHANNEL"', step_body(text, "Publish Hangar if absent"))
+        self.assertIn("HANGAR_CHANNEL: ${{ needs.plan.outputs.hangar_channel }}", job_env(text, "publish-hangar"))
+        self.assertIn("hangar_channel: ${{ steps.vars.outputs.hangar_channel }}", text)
+
 
 @unittest.skipIf(BASH is None, "bash is not available")
 class ChannelMappingShellTest(unittest.TestCase):
+    def setUp(self):
+        # Workflow shell runs with no tokens and a failing gh first on PATH, so an edit to
+        # `command gh` or an added network call can never reach a real service from here.
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        stub = Path(temp.name, "gh")
+        stub.write_text("#!/bin/sh\necho 'gh is stubbed out in this test' >&2\nexit 97\n", newline="\n")
+        stub.chmod(0o755)
+        self.path = os.pathsep.join([temp.name, os.environ.get("PATH", "")])
+
     def bash(self, script, **env):
-        result = subprocess.run([BASH, "-c", script], capture_output=True, text=True, env={**os.environ, **env})
+        base = {"PATH": self.path, "LC_ALL": "C"}
+        if "SYSTEMROOT" in os.environ:
+            base["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+        result = subprocess.run([BASH, "-c", script], capture_output=True, text=True, env={**base, **env})
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
+
+    def test_helper_has_no_tokens_and_no_real_gh(self):
+        with patch.dict(os.environ, {"GH_TOKEN": "leak", "GITHUB_TOKEN": "leak"}):
+            self.assertEqual(self.bash('echo "${GH_TOKEN-}${GITHUB_TOKEN-}"').strip(), "")
+        result = subprocess.run([BASH, "-c", "command gh release list"], capture_output=True, text=True,
+                                env={"PATH": self.path})
+        self.assertEqual(result.returncode, 97)
 
     def test_workflow_case_agrees_with_release_candidate(self):
         block = "\n".join(case_block(PUBLISHER.read_text(), "VERSION"))
