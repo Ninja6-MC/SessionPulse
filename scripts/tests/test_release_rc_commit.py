@@ -140,6 +140,31 @@ class ReleaseCandidateCommitTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("no release candidate", result.stdout)
 
+    def test_longer_version_with_the_same_prefix_is_ignored(self):
+        # v1.0.10 starts with v1.0.1, and its higher N would win if the prefix matched.
+        self.tag("v1.0.1-rc.1", self.second)
+        self.tag("v1.0.10-rc.2", self.first)
+        result = self.check("1.0.1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("promotes v1.0.1-rc.1", result.stdout.rsplit("\n", 1)[1])
+
+    def test_override_without_a_mismatch_warns_it_has_no_effect(self):
+        result = self.check("1.0.0", allow=1)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--allow-commit-after-rc has no effect", result.stdout)
+        self.assertNotIn("OVERRIDDEN", result.stdout)
+        self.tag("v1.0.0-rc.1", self.second)
+        result = self.check("1.0.0", allow=1)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--allow-commit-after-rc has no effect", result.stdout)
+        self.assertIn("promotes v1.0.0-rc.1", result.stdout.rsplit("\n", 1)[1])
+        self.assertNotIn("WARNING", result.stdout)
+
+    def test_override_on_a_prerelease_warns_it_has_no_effect(self):
+        result = self.check("1.1.0-beta.1", allow=1)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--allow-commit-after-rc has no effect", result.stdout)
+
     def test_no_rc_only_warns(self):
         result = self.check("1.0.0")
         self.assertEqual(result.returncode, 0, result.stderr)

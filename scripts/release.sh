@@ -169,12 +169,14 @@ check_rc_commit() {
     warn "no release candidate v$version-rc.N was found on origin.
        $version will be released from ${sha:0:7} without having been tested as a release candidate."
     RC_CHECK="no release candidate found on origin (warning)"
+    [ "$allow" -eq 0 ] || warn "--allow-commit-after-rc has no effect: there is no release candidate to differ from."
     return 0
   fi
   read -r rc_tag rc_sha <<<"$found"
   if [ "$rc_sha" = "$sha" ]; then
     ok "v$version promotes $rc_tag (same commit ${sha:0:7})"
     RC_CHECK="promotes $rc_tag (same commit ${sha:0:7})"
+    [ "$allow" -eq 0 ] || warn "--allow-commit-after-rc has no effect: $rc_tag is on the same commit."
     return 0
   fi
   if [ "$allow" -eq 0 ]; then
