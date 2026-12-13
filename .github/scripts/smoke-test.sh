@@ -7,21 +7,24 @@
 # a milestone, is kicked by enforcement, is refused at login during the cooldown, and is
 # let back in once the cooldown lapses.
 #
-# Usage: [BOT_JAR=<path>] [SPIGOT_JAR=<path>] smoke-test.sh <paper|folia|spigot> <mc-version> <path-to-plugin-jar>
+# Usage: [BOT_JAR=<path>] [SERVER_BUILD=<n>] [SPIGOT_JAR=<path> SPIGOT_INPUT=<path>] smoke-test.sh <paper|folia|spigot> <mc-version> <path-to-plugin-jar>
 #
-# Paper and Folia are downloaded from PaperMC's fill API. Spigot publishes no server jar,
-# so for spigot SPIGOT_JAR must name one BuildTools already built; this script never runs
-# BuildTools itself. CI builds and caches it, and BUILDTOOLS_BUILD only labels the run.
+# Paper and Folia are downloaded from PaperMC's fill API, the latest build unless
+# SERVER_BUILD pins one. Spigot publishes no server jar, so for spigot SPIGOT_JAR must
+# name one BuildTools already built, with SPIGOT_INPUT naming its source metadata; this
+# script never runs BuildTools itself. CI builds and caches it, and BUILDTOOLS_BUILD only
+# labels the run.
 #
 # Without BOT_JAR: no gameplay. Nothing joins, nothing is generated, no command is run.
 # That is the boot test the scheduler issue introduced - does a jar carrying a relocated
 # FoliaLib and a relocated Adventure come up on more than one platform - and its behaviour
 # is unchanged for the legs that do not set BOT_JAR.
 #
-# With BOT_JAR: the jar is build/test-fixtures/SessionPulseProbeBot.jar, and it speaks
-# the protocol declared in its manifest (1.21.11 or 26.3), so a mismatched version fails rather than
-# producing a confusing handshake error. SessionPulse logs nothing when a milestone fires,
-# when it kicks, or when it refuses a login, so the proof for all three is what the bot
+# With BOT_JAR: the jar is one of the build/test-fixtures/SessionPulseProbeBot*.jar
+# fixtures, and it speaks the protocol declared in its manifest (1.21.11, 26.1.2, 26.2 or
+# 26.3), so a mismatched version fails rather than producing a confusing handshake
+# error. SessionPulse logs nothing when a milestone fires, when it kicks, or when it
+# refuses a login, so the proof for all three is what the bot
 # RECEIVED, read out of $WORKDIR/bot-<n>.log. The server log only supplies timing - the
 # `joined the game` and `lost connection` lines - and the negative checks.
 #
@@ -30,11 +33,12 @@
 #
 # Exits non-zero if the server fails to start, the plugin fails to enable or disable, the
 # server rejects the plugin, storage does not load or data.yml is not written at shutdown,
-# the notifier's console render or its legacy render is missing from the log, or the log
-# carries a linkage error, a failed save or a stack trace naming our package - and, with
+# the notifier's console render or its legacy serializer line is missing from the log, or
+# the log carries a linkage error, a failed save or a stack trace naming our package - and, with
 # BOT_JAR, if any step of the scripted session did not produce exactly the line it should.
 # The full server log is left at $WORKDIR/server.log, and each bot run's output at
-# $WORKDIR/bot-<n>.log, for the caller to upload as an artifact.
+# $WORKDIR/bot-<n>.log, for the caller to upload as an artifact. A passing run also
+# leaves $WORKDIR/evidence.json, which CI uploads with them; a failed run leaves none.
 
 set -euo pipefail
 
@@ -508,8 +512,9 @@ grep -q 'SessionPulse enabled' server.log || fail "onEnable did not run to compl
 grep -q 'SessionPulse disabled' server.log || fail "onDisable did not run to completion."
 
 # The relocated Adventure pipeline, proved rather than assumed. onEnable renders a chat
-# line, an action bar and a title through Notifier to the console audience, and logs a
-# legacy render. Nothing joins, so these are the only Adventure calls a boot makes.
+# line, an action bar, a title, a subtitle and a sound through Notifier to the console
+# audience, and logs a legacy serializer check. Nobody has joined yet, so these are the
+# only Adventure calls the boot itself makes.
 grep -q 'MiniMessage pipeline' server.log \
     || fail "The notifier's chat render never reached the console - the relocated Adventure pipeline did not work."
 
@@ -551,8 +556,9 @@ fi
 # advisory - they run on every pull request but are not in main's required-check list - so
 # they are a signal, not a gate.
 #
-# The third line is the valuable one: it catches the SHIPPED config.yml drifting away from
-# the code defaults, which the unit tests can only compare file-to-file.
+# The valuable check is the validation-warning one further down, after the storage block:
+# it catches the SHIPPED config.yml drifting away from the code defaults, which the unit
+# tests can only compare file-to-file.
 # Only without BOT_JAR: with it, the script wrote config.yml itself, so its presence proves
 # nothing about the jar.
 if [[ -z "$BOT_JAR" ]]; then
@@ -566,9 +572,11 @@ grep -q 'Configuration loaded:' server.log || fail "The configuration never load
 # so it proves the read at enable ran, not that a file was found.
 grep -q 'Storage loaded:' server.log || fail "Storage never loaded."
 
-# Nobody joins, so nothing is dirty - but shutdown writes unconditionally, which is what
-# makes the file's presence after the graceful stop proof that the final synchronous save
-# ran rather than being skipped or lost to a cancelled async task.
+# On the boot-only legs nobody joins, so nothing is dirty - but shutdown writes
+# unconditionally, which is what makes the file's presence after the graceful stop proof
+# that the final synchronous save ran rather than being skipped or lost to a cancelled
+# async task. On the bot legs the flush interval and the kick may already have written it,
+# so there its presence proves little; the cooldown-expires check below is the proof.
 [[ -f "plugins/SessionPulse/data.yml" ]] \
     || fail "data.yml was not written at shutdown - the final synchronous save did not run."
 
