@@ -11,7 +11,6 @@ import com.ninja6.sessionpulse.listeners.PlayerActivityListener;
 import com.ninja6.sessionpulse.listeners.PlayerConnectionListener;
 import com.ninja6.sessionpulse.reminder.ReminderObserver;
 import com.ninja6.sessionpulse.notify.Notifier;
-import com.ninja6.sessionpulse.notify.Placeholders;
 import com.ninja6.sessionpulse.platform.FoliaLibScheduler;
 import com.ninja6.sessionpulse.platform.Scheduler;
 import com.ninja6.sessionpulse.session.SessionClock;
@@ -185,15 +184,16 @@ public class SessionPulsePlugin extends JavaPlugin {
         // action bar, a title and a sound through the same methods a player gets; the console
         // discards the last three, and linking them is the point. The sound runs
         // Sound#getKey(), compiled against the 1.20.4 enum, on 1.21.x where Sound is an
-        // interface; a mismatch surfaces as IncompatibleClassChangeError. The logged legacy
-        // render is the only proof anywhere that the relocated legacy serializer resolves,
-        // which enforcement depends on. A broken service file surfaces here as
-        // ServiceConfigurationError. The boot script greps for all of it.
+        // interface; a mismatch surfaces as IncompatibleClassChangeError. The legacy check is
+        // the only proof anywhere that the relocated legacy serializer resolves, which
+        // enforcement depends on: it renders through the serializer, verifies the output and
+        // returns a plain-text line, so no section signs reach the log. A render that fails
+        // or comes out wrong throws, and onEnable fails with it. A broken service file
+        // surfaces here as ServiceConfigurationError. The boot script greps for all of it.
         notifier.console("<gray>MiniMessage pipeline <green>ready</green>.</gray>",
                 "<gray>action bar ready</gray>", "<gray>title ready</gray>",
                 "<gray>subtitle ready</gray>", Sound.BLOCK_NOTE_BLOCK_CHIME);
-        getLogger().info(notifier.legacy(
-                "<color:#ff8800>Legacy serializer</color> <green>ready</green>.", Placeholders.none()));
+        getLogger().info(notifier.legacyCheck());
     }
 
     @Override

@@ -15,6 +15,11 @@ adheres to [Semantic Versioning](https://semver.org/).
   supported for every 1.x release, and dropping a Minecraft version or Java 21 is a
   2.0.0 change announced one minor release ahead.
 
+### Fixed
+- The startup check for the legacy serializer logs plain text, `Legacy serializer ready.`,
+  instead of raw colour codes. The render is still checked on every start, and an
+  unexpected result fails startup with an error.
+
 ## [0.2.0-beta.2]
 
 ### Fixed

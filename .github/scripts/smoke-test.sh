@@ -512,14 +512,20 @@ grep -q 'SessionPulse disabled' server.log || fail "onDisable did not run to com
 grep -q 'MiniMessage pipeline' server.log \
     || fail "The notifier's chat render never reached the console - the relocated Adventure pipeline did not work."
 
-# The legacy serializer resolves after relocation and actually rendered: the text is
-# present and the markup is not. Enforcement's kick and pre-login messages depend on it.
-# One grep, never a pipe: a negated pipe under pipefail can pass on the very line it
-# exists to catch.
-grep -q 'Legacy serializer' server.log \
-    || fail "The legacy render was never logged - LegacyComponentSerializer did not resolve."
-! grep -qE 'Legacy serializer.*</' server.log \
-    || fail "The legacy render still carries MiniMessage markup - it was logged unrendered."
+# The legacy serializer resolves after relocation and rendered what it should. onEnable
+# renders through it, compares the output in code and logs a plain-text line only on a
+# match; a render that fails or comes out wrong throws instead, so the line is missing.
+# Enforcement's kick and pre-login messages depend on it. A fixed string, so a line
+# still carrying section signs or markup does not match. One grep, never a pipe: a
+# negated pipe under pipefail can pass on the very line it exists to catch.
+grep -qF '[SessionPulse] Legacy serializer ready.' server.log \
+    || fail "The legacy serializer check never logged its line - LegacyComponentSerializer did not resolve or rendered the wrong text."
+! grep -qF 'Legacy serializer check failed' server.log \
+    || fail "The legacy serializer rendered unexpected text."
+# Nothing SessionPulse logs carries raw colour codes. Kick messages the server itself
+# logs on a disconnect are not tagged [SessionPulse] and are not matched.
+! LC_ALL=C grep -qE "\[SessionPulse\].*$SECTION" server.log \
+    || fail "SessionPulse logged a line with section-sign colour codes."
 
 # A Paper jar copied into SPIGOT_JAR by mistake would otherwise pass as the Spigot leg.
 # CraftBukkit's version line names the Spigot build; Paper's does not.
