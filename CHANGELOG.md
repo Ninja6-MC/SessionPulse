@@ -7,10 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0]
+
+The first stable release. It is the version to upgrade to from 0.1.0 or any 0.2.0
+pre-release: a `config.yml` and `data.yml` from those versions load as they are. The first
+start logs a warning about `reminders.prefix`, described below, and needs nothing else.
+
 ### Added
-- Minecraft 26.1.2 and 26.2 support on Paper and Spigot, and Minecraft 26.1.2 and 26.3
-  support on Folia, each with a gameplay check in CI. 26.x servers require Java 25.
-  Folia 26.2 is not supported: Folia has published only BETA builds for it.
+- The compatibility promise in the README: what a patch, minor and major 1.x release may
+  change in the configuration keys, the file layouts, the commands, the permission nodes,
+  the placeholders and the supported Minecraft and Java versions. 1.0.0 is stable; the
+  `-alpha`, `-beta` and `-rc` versions before a stable release are pre-releases.
+- Minecraft 26.1.2, 26.2 and 26.3 support on Paper and Spigot, and Minecraft 26.1.2 and
+  26.3 support on Folia, using the same plugin JAR as older supported servers, each with a
+  gameplay check in CI. Minecraft 26.x servers require Java 25; the plugin remains compiled
+  for Java 21. Folia 26.2 is not supported: Folia has published only BETA builds for it.
 - The 1.x support policy in the README: Minecraft 1.20.4 to 1.21.11 on Java 21 stay
   supported for every 1.x release, and dropping a Minecraft version or Java 21 is a
   2.0.0 change announced one minor release ahead.
@@ -22,11 +33,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 - The chat prefix setting is now `messages.prefix`, in a new top-level `messages` section,
   because it applies to every chat line the plugin sends and not only to reminders. The
-  old `reminders.prefix` still works for every 1.x release: a config that sets only the
-  old key uses it and logs one line naming `messages.prefix`. If both are set,
-  `messages.prefix` wins and the log says `reminders.prefix` is ignored.
+  old `reminders.prefix` still works for every 1.x release and is removed in 2.0.0: a
+  config that sets only the old key uses it and logs one line naming `messages.prefix`,
+  on every start and reload until it is moved. If both are set, `messages.prefix` wins and
+  the log says `reminders.prefix` is ignored. `config.yml` is never rewritten, so move the
+  value by hand.
 
 ### Fixed
+- Death screens pause counted time immediately in every AFK mode except `OFF`,
+  including both EssentialsX paths. Respawning restarts the built-in idle timer.
 - The startup check for the legacy serializer logs plain text, `Legacy serializer ready.`,
   instead of raw colour codes. The render is still checked on every start, and an
   unexpected result fails startup with an error.
