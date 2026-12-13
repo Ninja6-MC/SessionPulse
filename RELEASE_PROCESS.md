@@ -350,9 +350,9 @@ and are described under [Store Descriptions](#store-descriptions). They write no
 hold no secret, and do not use the `release` environment.
 
 **Requires Java 21.** The plugin is built for Java 21 and declares it on Modrinth; every
-server must run on Java 21 or newer to load it. Supported Paper and Spigot 26.3
-servers require Java 25; the plugin compilation target stays at Java 21 for older
-supported servers. Folia 26.3 is not declared because no server build is available.
+server must run on Java 21 or newer to load it. Supported 26.x servers require Java 25;
+the plugin compilation target stays at Java 21 for older supported servers. Folia 26.2
+is not declared because Folia has published only BETA builds for it.
 
 ### Release Environment and Secrets
 
@@ -490,17 +490,17 @@ instead.
 
 The Minecraft versions declared to both registries are one explicit list, kept in
 `build.gradle.kts` (`releaseGameVersions`) and in `release.yml` (`game-versions`): 1.20.4
-to 1.20.6, 1.21 to 1.21.11, and 26.3. Edit both together. The 26.3 entry applies to
-Paper and Spigot; document Folia's separate supported range in the README and store
-description. Do not fill the gap with untested 26.1 or 26.2 versions.
+to 1.20.6, 1.21 to 1.21.11, 26.1.2, 26.2 and 26.3. Edit both together, and only with a
+gameplay leg for every platform the new entry claims. Folia 26.2 is the one gap: Folia
+has published only BETA builds for it, so it is not claimed, and the README and store
+description give Folia's separate range.
 
-Modrinth cannot attach a different Minecraft range to each loader in one version.
-The 0.2.0-beta.1 version therefore lists Paper and Spigot only, preventing its 26.3
-entry from implying Folia or untested Purpur support. The same JAR still supports
-Folia on 1.20.4 through 1.21.11 and is available from GitHub Releases; existing
-Modrinth versions keep their older Folia declarations. Hangar's PAPER identifier
-covers the Paper distribution; the README and store description give Folia's
-separate compatibility range.
+Modrinth cannot attach a different Minecraft range to each loader in one version, so
+versions list Paper and Spigot only; adding the folia loader would also advertise Folia
+26.2 and untested Purpur. The same JAR supports Folia on the versions the README lists.
+Existing Modrinth versions keep their older Folia declarations. Hangar has no Folia
+platform: the PAPER identifier carries the version list and the project's Folia tag marks
+Folia support, so the README and store description give Folia's separate range.
 
 ### Store Descriptions
 

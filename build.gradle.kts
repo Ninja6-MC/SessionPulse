@@ -55,7 +55,7 @@ repositories {
     maven("https://repo.tcoded.com/releases")
     // GeyserMC / opencollab, for MCProtocolLib and nothing else. Last on purpose: only the
     // bot client source sets ask for anything published here, and their classpaths are
-    // resolved only when botClientJar or botClient26Jar runs (see the lazy `from` there),
+    // resolved only when one of the botClient*Jar tasks runs (see the lazy `from` there),
     // so `./gradlew build` never depends on this host being up. The smoke legs build the
     // bot fixture themselves.
     maven("https://repo.opencollab.dev/main/")
@@ -70,6 +70,16 @@ sourceSets {
     }
     create("botClient26") {
         java.srcDir("src/probeClient/java")
+    }
+    // MCProtocolLib 26.1 and 26.2 still take the id-only teleport acknowledgement, so
+    // these two reuse the 1.21.11 client's protocol-specific source rather than copying it.
+    create("botClient261") {
+        java.srcDir("src/probeClient/java")
+        java.srcDir("src/botClient/java")
+    }
+    create("botClient262") {
+        java.srcDir("src/probeClient/java")
+        java.srcDir("src/botClient/java")
     }
 }
 
@@ -139,17 +149,23 @@ dependencies {
     // version it speaks. When a smoke leg goes red on a bot decode error rather than an
     // assertion, suspect these lines before the plugin.
     //
-    // The 1.21.11 client is declared as a rich version on purpose, and only it is.
+    // Every client but the 26.3 one is declared as a rich version on purpose.
     // Dependabot's gradle parser reads `group:name:version` strings and merges every
     // declaration of one coordinate into a single dependency at the lowest version, then
-    // rewrites all of them to the same new version: pull request 131 moved this line to
-    // 26.3-4 along with the 26.3 one, and the 1.21.11 client no longer compiled. A
-    // version-less coordinate is invisible to it, so Dependabot tracks the 26.3 line
-    // alone and this one is bumped by hand, within 1.21.11 releases only.
+    // rewrites all of them to the same new version: pull request 131 moved the 1.21.11
+    // line to 26.3-4 along with the 26.3 one, and the 1.21.11 client no longer compiled.
+    // A version-less coordinate is invisible to it, so Dependabot tracks the 26.3 line
+    // alone and each of these is bumped by hand, within its own Minecraft version only.
     "botClientImplementation"("org.geysermc.mcprotocollib:protocol") {
         version { strictly("1.21.11-1") }
     }
-    // Separate classpath: both fixtures share the probe source, never the protocol library.
+    "botClient261Implementation"("org.geysermc.mcprotocollib:protocol") {
+        version { strictly("26.1-1") }
+    }
+    "botClient262Implementation"("org.geysermc.mcprotocollib:protocol") {
+        version { strictly("26.2") }
+    }
+    // Separate classpaths: every fixture shares the probe source, never the protocol library.
     "botClient26Implementation"("org.geysermc.mcprotocollib:protocol:26.3-4")
 }
 
@@ -158,16 +174,18 @@ dependencies {
 // together.
 //
 // Explicit, not `1.20.x`/`1.21.x` or a range. api-version in plugin.yml is 1.20 and the
-// compile target is 1.20.4, so 1.20.0-1.20.3 are not claimed. Paper and Spigot 26.3
-// have separate Java 25 gameplay legs; intermediate 26.x versions are not implied.
-// Hangar uses the PAPER platform identifier; the README states the separate Folia
-// limit because no Folia 26.3 build exists. Widen this list only with test evidence.
+// compile target is 1.20.4, so 1.20.0-1.20.3 are not claimed. 26.1.2, 26.2 and 26.3
+// each have their own Java 25 gameplay legs; 26.1 and 26.1.1 are not claimed, and 26.4
+// waits for its own client and legs (issue 145). Folia 26.2 is not claimed while Folia
+// publishes only BETA builds for it: Hangar has no Folia platform (Folia servers install
+// the PAPER file), so that limit is stated in the README and the Hangar description
+// rather than here. Widen this list only with test evidence.
 //
 // Comma-separated because Hangar's platformVersions is a List<String> and the property
 // has to arrive as one string; it is split below exactly as SpiralGenesis splits it.
 val releaseGameVersions =
     "1.20.4,1.20.5,1.20.6,1.21,1.21.1,1.21.2,1.21.3,1.21.4,1.21.5,1.21.6,1.21.7,1.21.8," +
-        "1.21.9,1.21.10,1.21.11,26.3"
+        "1.21.9,1.21.10,1.21.11,26.1.2,26.2,26.3"
 
 // Hangar publication. Every value is a property or an environment variable so the
 // release workflow can set it per tag, and nothing here runs during a build or a test:
@@ -612,7 +630,7 @@ tasks {
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
     }
 
-    // Java 21 bytecode; CI launches this fixture and the 26.3 server on Java 25.
+    // Java 21 bytecode; CI launches the 26.x fixtures and their servers on Java 25.
     register<Jar>("botClient26Jar") {
         archiveBaseName.set("SessionPulseProbeBot26")
         archiveClassifier.set("")
@@ -626,6 +644,40 @@ tasks {
         // Runs as its own process against a live server, so unlike the plugin it does need
         // its dependencies inside it.
         from({ configurations["botClient26RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
+    }
+
+    register<Jar>("botClient261Jar") {
+        archiveBaseName.set("SessionPulseProbeBot261")
+        archiveClassifier.set("")
+        archiveVersion.set("")
+        destinationDirectory.set(layout.buildDirectory.dir("test-fixtures"))
+        manifest {
+            attributes["Main-Class"] = "com.ninja6.botclient.SessionPulseProbeBot"
+            attributes["Minecraft-Version"] = "26.1.2"
+        }
+        from(sourceSets["botClient261"].output)
+        // Runs as its own process against a live server, so unlike the plugin it does need
+        // its dependencies inside it.
+        from({ configurations["botClient261RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
+    }
+
+    register<Jar>("botClient262Jar") {
+        archiveBaseName.set("SessionPulseProbeBot262")
+        archiveClassifier.set("")
+        archiveVersion.set("")
+        destinationDirectory.set(layout.buildDirectory.dir("test-fixtures"))
+        manifest {
+            attributes["Main-Class"] = "com.ninja6.botclient.SessionPulseProbeBot"
+            attributes["Minecraft-Version"] = "26.2"
+        }
+        from(sourceSets["botClient262"].output)
+        // Runs as its own process against a live server, so unlike the plugin it does need
+        // its dependencies inside it.
+        from({ configurations["botClient262RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
     }

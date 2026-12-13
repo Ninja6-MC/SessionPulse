@@ -5,26 +5,57 @@ proves loading and console linkage; it does not prove player output, region-thre
 safety, AFK integration or enforcement. Keep the results in the compatibility issue
 and link the evidence from the release validation issue.
 
+## The 1.x support matrix
+
+1.0.0 and every later 1.x release claim these platforms and versions, and only these.
+The README states the same matrix and the 1.x support policy.
+
+| Server | Minecraft versions | Server Java runtime |
+| --- | --- | --- |
+| Paper | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
+| Spigot | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
+| Folia | 1.20.4 to 1.21.11; 26.1.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
+
+CI's Boot Test matrix has a gameplay leg for every claimed 26.x platform and version,
+each on Java 25 with a protocol client for that version, plus Paper, Spigot and Folia
+1.21.11 gameplay legs and Paper and Folia 1.20.4 startup legs on Java 21. The release
+candidate workflow repeats every gameplay leg against the exact candidate JAR.
+
+- **Folia 26.2** is not claimed. Folia has published only BETA builds for it. It is
+  added, with its own gameplay leg, only if a STABLE build exists when a release
+  candidate is cut.
+- **Minecraft 26.1 and 26.1.1** are not claimed; 26.1.2 is the 26.1 version tested.
+- **Minecraft 26.4** is not claimed by 1.0.0. It follows in a 1.x release with its own
+  protocol client and gameplay legs.
+- **1.20.4 to 1.21.11 on Java 21** stay supported for every 1.x release. Dropping a
+  Minecraft version or Java 21 is a 2.0.0 change, announced in the changelog and README
+  one minor release ahead.
+
 ## Platform availability
 
 Before testing, resolve the exact build and channel from the platform's official
 source. Repeat this check when choosing the release candidate; latest builds move.
 
-- Paper: [project metadata](https://fill.papermc.io/v3/projects/paper) and
+- Paper: [project metadata](https://fill.papermc.io/v3/projects/paper) and the builds
+  of each version, for example
   [26.3 builds](https://fill.papermc.io/v3/projects/paper/versions/26.3/builds).
-- Folia: [project metadata](https://fill.papermc.io/v3/projects/folia). A Paper build
-  or a Folia build for another Minecraft version is not Folia 26.3 evidence.
-- Spigot: [26.3 BuildTools metadata](https://hub.spigotmc.org/versions/26.3.json)
-  and [BuildTools instructions](https://www.spigotmc.org/wiki/buildtools/).
+- Folia: [project metadata](https://fill.papermc.io/v3/projects/folia) and the builds
+  of each version, for example
+  [26.2 builds](https://fill.papermc.io/v3/projects/folia/versions/26.2/builds). A
+  Paper build, a Folia build for another Minecraft version, or a BETA-only Folia
+  version is not evidence for a Folia claim.
+- Spigot: BuildTools metadata for each version, for example
+  [26.3](https://hub.spigotmc.org/versions/26.3.json), and the
+  [BuildTools instructions](https://www.spigotmc.org/wiki/buildtools/).
 
 Paper 26.1+ requires Java 25 according to the
 [Paper runtime requirements](https://docs.papermc.io/paper/getting-started/).
 Use the runtime required by the chosen server. Keep the plugin's Java 21 compilation
 and older-server coverage separate from the server's runtime requirement.
 
-If a platform has no published 26.3 build, record it as unavailable and omit that
-platform's 26.3 support claim. It need not prevent publishing support for other
-platforms that have passed these checks.
+If a platform has no STABLE build for a version, record it as unavailable and omit
+that platform's claim for that version. It need not prevent publishing support for
+other platforms that have passed these checks.
 
 ## Safe test setup
 
@@ -149,6 +180,6 @@ JAR, including the oldest supported boundary and the current 1.21.11 coverage.
 Repeat relevant gameplay checks after runtime fixes. A different JAR digest means
 a different candidate and needs corresponding validation evidence.
 
-Publish 26.3 compatibility only for individually validated platforms. Update store
-metadata and documentation from that verified matrix. Do not close the compatibility
+Publish 26.x compatibility only for individually validated platforms and versions.
+Update store metadata and documentation from that verified matrix. Do not close the compatibility
 issue or mark a gameplay result complete merely because this checklist exists.

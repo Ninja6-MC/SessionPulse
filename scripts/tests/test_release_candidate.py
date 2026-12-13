@@ -42,7 +42,7 @@ class ReleaseCandidateTest(unittest.TestCase):
         record = {"platform": platform, "mc_version": minecraft,
                   "plugin_sha": release_candidate.digest(self.jar), "server_sha": "c" * 64,
                   "bot_sha": "d" * 64, "bot_version": minecraft,
-                  "java_runtime": 'openjdk version "' + ("25" if minecraft == "26.3" else "21") + '.0.4"',
+                  "java_runtime": 'openjdk version "' + ("25" if minecraft.startswith("26.") else "21") + '.0.4"',
                   "build_id": "147", "channel": "BETA", "result": "passed", "gameplay": True}
         if platform == "spigot":
             path = SCRIPT.parent / "server-inputs" / f"spigot-{minecraft}.json"
@@ -57,7 +57,7 @@ class ReleaseCandidateTest(unittest.TestCase):
             self.write_smoke(platform, minecraft)
             release_candidate.receipt(self.args)
 
-    def test_five_smoke_receipts_bind_candidate_and_runtime_matrix(self):
+    def test_every_smoke_receipt_binds_candidate_and_runtime_matrix(self):
         self.assertEqual(release_candidate.verify(self.args)["channel"], "beta")
         self.write_all_receipts()
         self.args.output = str(Path(self.temp.name) / "evidence.json")
@@ -65,7 +65,8 @@ class ReleaseCandidateTest(unittest.TestCase):
         self.args.evidence = self.args.output
         release_candidate.check_evidence(self.args)
         evidence = json.loads(Path(self.args.output).read_text())
-        self.assertEqual(len(evidence["servers"]), 5)
+        self.assertEqual(len(evidence["servers"]), 11)
+        self.assertNotIn(("folia", "26.2"), release_candidate.SMOKE_CASES)
 
     def test_rejects_changed_jar_and_extra_file(self):
         self.jar.write_bytes(self.jar.read_bytes() + b"changed")
@@ -95,7 +96,7 @@ class ReleaseCandidateTest(unittest.TestCase):
     def test_rejects_missing_or_altered_smoke_evidence(self):
         self.write_smoke("paper")
         release_candidate.receipt(self.args)
-        with self.assertRaisesRegex(ValueError, "five smoke receipts"):
+        with self.assertRaisesRegex(ValueError, "Expected 11 smoke receipts"):
             release_candidate.evidence(self.args)
         self.write_all_receipts()
         path = self.receipts / "spigot-26.3.json"

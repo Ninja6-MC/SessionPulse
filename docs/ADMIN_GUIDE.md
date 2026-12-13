@@ -26,24 +26,30 @@ For the meaning of every key in `config.yml`, see the
 
 ## 1. Installing
 
-SessionPulse is compiled for **Java 21** and declares API version 1.20. One JAR supports
-Paper, Spigot and Folia on Minecraft 1.20.4 through 1.21.11. Starting with
-**0.2.0-beta.1**, Paper and Spigot 26.3 are also supported and require **Java 25** for
-the server. Older supported servers can continue using Java 21.
+SessionPulse is compiled for **Java 21** and declares API version 1.20. One JAR supports:
 
-Folia has no published 26.3 build and is not declared for that version. Minecraft 26.1
-and 26.2 are not included in the support list. Paper and Spigot 26.3 and all three
-platforms on 1.21.11 have gameplay checks in CI; 1.20.4 Paper and Folia have startup
-checks. Purpur is a Paper fork; the plugin is expected to run there, but CI does not
-test it.
+| Server | Minecraft versions |
+| --- | --- |
+| Paper | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 |
+| Spigot | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 |
+| Folia | 1.20.4 to 1.21.11; 26.1.2 and 26.3 |
 
-When upgrading an existing server to 26.3, back up its world and plugin data first,
-install Java 25, and retain your SessionPulse configuration and data files. Check the
-plugin version before testing: older releases do not declare 26.3 support.
+26.x servers require **Java 25**; older supported servers can continue using Java 21.
+Folia 26.2 is not supported because Folia has published only BETA builds for it, and
+26.1 and 26.1.1 are not claimed, only 26.1.2. Every claimed 26.x platform and version,
+and all three platforms on 1.21.11, have gameplay checks in CI; 1.20.4 Paper and Folia
+have startup checks. Purpur is a Paper fork; the plugin is expected to run there, but CI
+does not test it. Pre-releases before 1.0.0 claim fewer 26.x versions: check the
+changelog for the version you install. The README states how long 1.x keeps the older
+versions supported.
 
-For Folia on the supported older versions, use the same JAR from GitHub Releases.
-Modrinth lists 0.2.0-beta.1 for Paper and Spigot only, since one version's filters
-cannot express a separate Minecraft range for Folia.
+When upgrading an existing server to a 26.x version, back up its world and plugin data
+first, install Java 25, and retain your SessionPulse configuration and data files. Check
+the plugin version before testing: older releases do not declare every 26.x version.
+
+Folia users can use the same JAR from any of the download sites. Modrinth lists Paper
+and Spigot only, since one version's filters cannot express a separate Minecraft range
+for Folia.
 
 Download `SessionPulse-<version>.jar` from
 [GitHub Releases](https://github.com/Ninja6-MC/SessionPulse/releases). Every version
