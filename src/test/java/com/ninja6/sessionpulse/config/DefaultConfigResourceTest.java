@@ -134,7 +134,7 @@ class DefaultConfigResourceTest {
                 "tracking.afk.idle-seconds");
         assertEquals(expected.flushIntervalMinutes(), actual.flushIntervalMinutes(),
                 "tracking.flush-interval-minutes");
-        assertEquals(expected.reminderPrefix(), actual.reminderPrefix(), "reminders.prefix");
+        assertEquals(expected.reminderPrefix(), actual.reminderPrefix(), "messages.prefix");
         assertEquals(expected.milestones(), actual.milestones(), "reminders.milestones");
         assertEquals(expected.overtime(), actual.overtime(), "reminders.overtime");
         assertEquals(expected.enforcement(), actual.enforcement(), "enforcement");

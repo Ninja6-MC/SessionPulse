@@ -77,17 +77,17 @@ class PluginConfigTest {
     @Test
     @DisplayName("an unusable prefix falls back to the shipped one and says so")
     void anUnusablePrefixFallsBackAndWarns() {
-        PluginConfig config = parse("reminders:\n  prefix: \"<gray>unclosed\"\n");
+        PluginConfig config = parse("messages:\n  prefix: \"<gray>unclosed\"\n");
 
         assertEquals("<gray>[<aqua>SessionPulse</aqua>]</gray> ", config.reminderPrefix());
         assertEquals(1, config.warnings().size());
-        assertTrue(config.warnings().get(0).startsWith("reminders.prefix"));
+        assertTrue(config.warnings().get(0).startsWith("messages.prefix"));
     }
 
     @Test
     @DisplayName("an empty prefix is honoured - it is how you turn the prefix off")
     void anEmptyPrefixIsHonoured() {
-        PluginConfig config = parse("reminders:\n  prefix: \"\"\n");
+        PluginConfig config = parse("messages:\n  prefix: \"\"\n");
         assertEquals("", config.reminderPrefix());
         assertEquals(List.of(), config.warnings());
     }
@@ -120,12 +120,12 @@ class PluginConfigTest {
     void aPrefixThatIsNotTextFallsBackAndIsNamed(String written) {
         // getString stringifies whatever it finds, so `prefix: []` used to become the
         // literal prefix "[]" and `prefix: 5` the literal prefix "5", both in silence.
-        PluginConfig config = parse("reminders:\n  prefix: " + written + "\n");
+        PluginConfig config = parse("messages:\n  prefix: " + written + "\n");
 
         assertEquals("<gray>[<aqua>SessionPulse</aqua>]</gray> ", config.reminderPrefix());
         assertEquals(1, config.warnings().size(), () -> "warnings: " + config.warnings());
         String warning = config.warnings().get(0);
-        assertTrue(warning.startsWith("reminders.prefix"), warning);
+        assertTrue(warning.startsWith("messages.prefix"), warning);
         assertTrue(warning.contains("not text"), warning);
     }
 
@@ -154,7 +154,7 @@ class PluginConfigTest {
     @Test
     @DisplayName("a quoted number is a usable message - quoting is not the mistake being caught")
     void aQuotedNumberIsAUsableMessage() {
-        PluginConfig config = parse("reminders:\n  prefix: \"5\"\n");
+        PluginConfig config = parse("messages:\n  prefix: \"5\"\n");
         assertEquals("5", config.reminderPrefix());
         assertEquals(List.of(), config.warnings());
     }
@@ -195,8 +195,8 @@ class PluginConfigTest {
                 "tracking:\n  afk:\n    mode: ESENTIALS",
                 "tracking:\n  afk:\n    idle-seconds: []",
                 "tracking:\n  flush-interval-minutes: 0",
-                "reminders:\n  prefix: \"<red>unclosed\"",
-                "reminders:\n  prefix: []",
+                "messages:\n  prefix: \"<red>unclosed\"",
+                "messages:\n  prefix: []",
                 "reminders:\n  milestones: 60",
                 "reminders:\n  milestones:\n    - 60",
                 "reminders:\n  milestones:\n    - message: \"hi\"",
@@ -222,7 +222,7 @@ class PluginConfigTest {
             assertFalse(warnings.isEmpty(), () -> "produced no warning at all:\n" + yaml);
             for (String warning : warnings) {
                 seen++;
-                assertTrue(warning.matches("^(tracking|reminders|enforcement)\\.[a-z-]+.*"),
+                assertTrue(warning.matches("^(tracking|messages|reminders|enforcement)\\.[a-z-]+.*"),
                         "Every warning must open with the config key it is about, because "
                                 + "smoke-test.sh matches on that shape: " + warning);
             }
@@ -256,8 +256,8 @@ class PluginConfigTest {
                 "tracking:\n  window-reset-hours: \"not a number\"",
                 "tracking:\n  window-reset-hours: []",
                 "tracking:\n  afk:\n    mode: []",
-                "reminders:\n  prefix: 5",
-                "reminders:\n  prefix: []",
+                "messages:\n  prefix: 5",
+                "messages:\n  prefix: []",
                 "reminders:\n  milestones: {}",
                 "reminders:\n  milestones:\n    - null",
                 "reminders:\n  milestones:\n    - minute: {}",
@@ -287,8 +287,9 @@ class PluginConfigTest {
                     mode: ESENTIALS
                     idle-seconds: 1
                   flush-interval-minutes: 0
-                reminders:
+                messages:
                   prefix: "<red>unclosed"
+                reminders:
                   milestones:
                     - minute: 60
                       message: "<aqua>ok</aqua>"
@@ -339,7 +340,7 @@ class PluginConfigTest {
 
         assertEquals(15, config.warnings().size(), () -> "warnings: " + config.warnings());
         for (String warning : config.warnings()) {
-            assertTrue(warning.matches("^(tracking|reminders|enforcement)\\..*"),
+            assertTrue(warning.matches("^(tracking|messages|reminders|enforcement)\\..*"),
                     "every warning must name the key or the entry it is about: " + warning);
         }
     }

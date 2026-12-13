@@ -33,7 +33,7 @@ class ChatPrefixTest {
     @Test
     @DisplayName("an empty prefix adds nothing")
     void anEmptyPrefixAddsNothing() {
-        Notifier notifier = NotifyFixture.notifier("reminders:\n  prefix: \"\"\n");
+        Notifier notifier = NotifyFixture.notifier("messages:\n  prefix: \"\"\n");
         assertEquals("§chi", legacy(notifier.renderChat("<red>hi</red>", Placeholders.none())));
     }
 
@@ -44,7 +44,7 @@ class ChatPrefixTest {
         Notifier notifier = new Notifier(null, current::get);
 
         assertTrue(legacy(notifier.renderChat("<red>hi</red>", Placeholders.none())).startsWith("§7["));
-        current.set(NotifyFixture.parse("reminders:\n  prefix: \"<green>P</green> \"\n"));
+        current.set(NotifyFixture.parse("messages:\n  prefix: \"<green>P</green> \"\n"));
         String after = legacy(notifier.renderChat("<red>hi</red>", Placeholders.none()));
         assertTrue(after.startsWith("§aP"), "the notifier kept the old prefix: " + after);
     }
@@ -72,7 +72,7 @@ class ChatPrefixTest {
     @Test
     @DisplayName("placeholders work in the prefix")
     void placeholdersWorkInThePrefix() {
-        Notifier notifier = NotifyFixture.notifier("reminders:\n  prefix: \"<gray><player></gray> \"\n");
+        Notifier notifier = NotifyFixture.notifier("messages:\n  prefix: \"<gray><player></gray> \"\n");
         assertEquals("§7Steve§r §chi",
                 legacy(notifier.renderChat("<red>hi</red>", Placeholders.none().player("Steve"))));
     }

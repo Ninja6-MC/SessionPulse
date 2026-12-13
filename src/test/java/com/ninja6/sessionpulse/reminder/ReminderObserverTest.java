@@ -37,8 +37,9 @@ import org.junit.jupiter.api.Test;
 class ReminderObserverTest {
 
     private static final String CONFIG = """
-            reminders:
+            messages:
               prefix: ""
+            reminders:
               milestones:
                 - minute: 60
                   message: "<green>hour <minutes> <hours> <player></green>"
@@ -54,8 +55,9 @@ class ReminderObserverTest {
 
     /** A milestone at 180 on every channel, and overtime from 180 every 30 minutes. */
     private static final String OVERTIME_CONFIG = """
-            reminders:
+            messages:
               prefix: ""
+            reminders:
               milestones:
                 - minute: 180
                   message: "<green>three hours</green>"
@@ -72,8 +74,9 @@ class ReminderObserverTest {
 
     /** The same overtime with no milestones at all. */
     private static final String OVERTIME_ONLY_CONFIG = """
-            reminders:
+            messages:
               prefix: ""
+            reminders:
               milestones: []
               overtime:
                 enabled: true
