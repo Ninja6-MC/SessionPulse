@@ -1,6 +1,7 @@
 import importlib.util
 import io
 import json
+import re
 import tempfile
 import unittest
 from argparse import Namespace
@@ -65,7 +66,7 @@ class ReleaseCandidateTest(unittest.TestCase):
         self.args.evidence = self.args.output
         release_candidate.check_evidence(self.args)
         evidence = json.loads(Path(self.args.output).read_text())
-        self.assertEqual(len(evidence["servers"]), 11)
+        self.assertEqual(len(evidence["servers"]), 12)
         self.assertNotIn(("folia", "26.2"), release_candidate.SMOKE_CASES)
 
     def test_rejects_changed_jar_and_extra_file(self):
@@ -96,7 +97,7 @@ class ReleaseCandidateTest(unittest.TestCase):
     def test_rejects_missing_or_altered_smoke_evidence(self):
         self.write_smoke("paper")
         release_candidate.receipt(self.args)
-        with self.assertRaisesRegex(ValueError, "Expected 11 smoke receipts"):
+        with self.assertRaisesRegex(ValueError, "Expected 12 smoke receipts"):
             release_candidate.evidence(self.args)
         self.write_all_receipts()
         path = self.receipts / "spigot-26.3.json"
@@ -163,6 +164,49 @@ class ReleaseCandidateTest(unittest.TestCase):
         manifest_path.write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, "plugin.yml version"):
             release_candidate.verify(self.args)
+
+
+WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
+# Each 26.x Minecraft version speaks to exactly one protocol fixture. botClient26 is the
+# newest client, which Dependabot tracks; the older ones are pinned by hand.
+FIXTURES = {"1.21.11": "botClientJar", "26.1.2": "botClient261Jar", "26.2": "botClient262Jar",
+            "26.3": "botClient263Jar", "26.4": "botClient26Jar"}
+
+
+def candidate_legs():
+    text = (WORKFLOWS / "release-candidate.yml").read_text()
+    legs = re.findall(r"platform: (\w+), minecraft: '([0-9.]+)', java: '(\d+)', fixture: (\w+), bot: (\w+)", text)
+    return [(platform, minecraft, java, fixture, bot) for platform, minecraft, java, fixture, bot in legs]
+
+
+def ci_gameplay_legs():
+    text = (WORKFLOWS / "ci.yml").read_text()
+    legs = []
+    for block in re.split(r"\n          - label: ", text)[1:]:
+        fields = dict(re.findall(r"\n            (\w+): '?([^'\n]+)'?", block))
+        if fields.get("bot") == "true":
+            legs.append((fields["platform"], fields["minecraft"], fields["java"], fields["fixture"], fields["bot_jar"]))
+    return legs
+
+
+class GameplayMatrixTest(unittest.TestCase):
+    def assert_matrix(self, legs):
+        self.assertEqual(len(legs), len(release_candidate.SMOKE_CASES))
+        self.assertEqual({(platform, minecraft) for platform, minecraft, *_ in legs}, release_candidate.SMOKE_CASES)
+        for platform, minecraft, java, fixture, bot in legs:
+            with self.subTest(platform=platform, minecraft=minecraft):
+                self.assertEqual(java, "25" if minecraft.startswith("26.") else "21")
+                self.assertEqual(fixture, FIXTURES[minecraft])
+                self.assertEqual(bot, "SessionPulseProbeBot" + fixture[len("botClient"):-len("Jar")])
+
+    def test_candidate_matrix_is_the_smoke_case_set(self):
+        self.assert_matrix(candidate_legs())
+
+    def test_ci_gameplay_legs_are_the_smoke_case_set(self):
+        self.assert_matrix(ci_gameplay_legs())
+
+    def test_paper_26_4_is_the_only_26_4_case(self):
+        self.assertEqual({case for case in release_candidate.SMOKE_CASES if case[1] == "26.4"}, {("paper", "26.4")})
 
 
 if __name__ == "__main__":

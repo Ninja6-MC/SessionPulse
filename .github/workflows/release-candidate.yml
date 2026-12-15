@@ -135,9 +135,11 @@ jobs:
           - {label: 'spigot 26.1.2', platform: spigot, minecraft: '26.1.2', java: '25', fixture: botClient261Jar, bot: SessionPulseProbeBot261}
           - {label: 'paper 26.2', platform: paper, minecraft: '26.2', java: '25', fixture: botClient262Jar, bot: SessionPulseProbeBot262, server_build: '135'}
           - {label: 'spigot 26.2', platform: spigot, minecraft: '26.2', java: '25', fixture: botClient262Jar, bot: SessionPulseProbeBot262}
-          - {label: 'paper 26.3', platform: paper, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '273'}
-          - {label: 'folia 26.3', platform: folia, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '30'}
-          - {label: 'spigot 26.3', platform: spigot, minecraft: '26.3', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26}
+          - {label: 'paper 26.3', platform: paper, minecraft: '26.3', java: '25', fixture: botClient263Jar, bot: SessionPulseProbeBot263, server_build: '273'}
+          - {label: 'folia 26.3', platform: folia, minecraft: '26.3', java: '25', fixture: botClient263Jar, bot: SessionPulseProbeBot263, server_build: '30'}
+          - {label: 'spigot 26.3', platform: spigot, minecraft: '26.3', java: '25', fixture: botClient263Jar, bot: SessionPulseProbeBot263}
+          # Paper 26.4 has only ALPHA builds; build 70 is pinned and its channel is recorded with the claim (issue 145).
+          - {label: 'paper 26.4', platform: paper, minecraft: '26.4', java: '25', fixture: botClient26Jar, bot: SessionPulseProbeBot26, server_build: '70'}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
