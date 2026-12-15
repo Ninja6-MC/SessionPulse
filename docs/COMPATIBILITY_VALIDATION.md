@@ -63,10 +63,10 @@ and older-server coverage separate from the server's runtime requirement.
 
 If a platform has no STABLE build for a version, record it as unavailable and omit
 that platform's claim for that version. It need not prevent publishing support for
-other platforms that have passed these checks. The exception is a platform that has
-published only ALPHA builds for a new Minecraft version, such as Paper 26.4: it may be
-claimed on a pinned ALPHA build whose gameplay leg passes, with the channel recorded in
-the support matrix above.
+other platforms that have passed these checks. Paper is the one exception: for a new
+Minecraft version, Paper may be claimed on a pinned build from a channel before STABLE
+(ALPHA or BETA) whose gameplay leg passes, with the build and channel recorded in the
+support matrix above, as for Paper 26.4. Folia keeps the STABLE-only rule above.
 
 ## Safe test setup
 

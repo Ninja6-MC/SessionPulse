@@ -42,7 +42,7 @@ added in a later patch release once its gameplay check passes. Minecraft 26.1 an
 are not claimed, only 26.1.2. Every claimed 26.x platform and version, and all three
 platforms on 1.21.11, have gameplay checks in CI; 1.20.4 Paper and Folia have startup
 checks. Purpur is a Paper fork; the plugin is expected to run there, but CI
-does not test it. Pre-releases before 1.0.0 claim fewer 26.x versions: check the
+does not test it. Releases before 1.1.0 claim fewer 26.x versions: check the
 changelog for the version you install. The README states how long 1.x keeps the older
 versions supported and what a patch, minor and major release may change.
 
