@@ -23,13 +23,13 @@ CONTENTS = (
 DESTINATIONS = ["github", "modrinth", "hangar"]
 # One gameplay record per claimed platform and 26.x version, plus all three on 1.21.11.
 # Folia 26.2 is not claimed (BETA builds only), so it has no case. Paper 26.4 runs on a
-# pinned ALPHA build, the only one Paper has published; Spigot and Folia 26.4 join when
-# their legs do.
+# pinned ALPHA build, the only one Paper has published; Folia 26.4 joins when its leg
+# does.
 SMOKE_CASES = {("paper", "1.21.11"), ("folia", "1.21.11"), ("spigot", "1.21.11"),
                ("paper", "26.1.2"), ("folia", "26.1.2"), ("spigot", "26.1.2"),
                ("paper", "26.2"), ("spigot", "26.2"),
                ("paper", "26.3"), ("folia", "26.3"), ("spigot", "26.3"),
-               ("paper", "26.4")}
+               ("paper", "26.4"), ("spigot", "26.4")}
 
 
 def validate_smoke(record, jar_sha):
