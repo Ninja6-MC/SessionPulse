@@ -59,6 +59,14 @@ repositories {
     // so `./gradlew build` never depends on this host being up. The smoke legs build the
     // bot fixture themselves.
     maven("https://repo.opencollab.dev/main/")
+    // opencollab's snapshot repository, for the 26.4 client only until MCProtocolLib
+    // publishes a 26.4 release. Restricted to the MCProtocolLib group and to snapshots, so
+    // nothing else, release or otherwise, can ever resolve from it. Removed in the pull
+    // request that swaps the 26.4 pin to the release.
+    maven("https://repo.opencollab.dev/maven-snapshots/") {
+        mavenContent { snapshotsOnly() }
+        content { includeGroup("org.geysermc.mcprotocollib") }
+    }
 }
 
 // The protocol bot the smoke test drives a real player connection with. Its own source
@@ -70,6 +78,13 @@ sourceSets {
     }
     create("botClient26") {
         java.srcDir("src/probeClient/java")
+    }
+    // The 26.4 snapshot keeps 26.3's six-argument teleport acknowledgement, so the 26.3
+    // client reuses botClient26's protocol-specific source. If a later 26.4 build changes
+    // it, this gets its own copy.
+    create("botClient263") {
+        java.srcDir("src/probeClient/java")
+        java.srcDir("src/botClient26/java")
     }
     // MCProtocolLib 26.1 and 26.2 still take the id-only teleport acknowledgement, so
     // these two reuse the 1.21.11 client's protocol-specific source rather than copying it.
@@ -149,13 +164,14 @@ dependencies {
     // version it speaks. When a smoke leg goes red on a bot decode error rather than an
     // assertion, suspect these lines before the plugin.
     //
-    // Every client but the 26.3 one is declared as a rich version on purpose.
+    // Every client but the newest one is declared as a rich version on purpose.
     // Dependabot's gradle parser reads `group:name:version` strings and merges every
     // declaration of one coordinate into a single dependency at the lowest version, then
     // rewrites all of them to the same new version: pull request 131 moved the 1.21.11
     // line to 26.3-4 along with the 26.3 one, and the 1.21.11 client no longer compiled.
-    // A version-less coordinate is invisible to it, so Dependabot tracks the 26.3 line
-    // alone and each of these is bumped by hand, within its own Minecraft version only.
+    // A version-less coordinate is invisible to it, so Dependabot tracks the botClient26
+    // line alone (and nothing while that line is a snapshot pin, below) and each of these
+    // is bumped by hand, within its own Minecraft version only.
     "botClientImplementation"("org.geysermc.mcprotocollib:protocol") {
         version { strictly("1.21.11-1") }
     }
@@ -165,8 +181,20 @@ dependencies {
     "botClient262Implementation"("org.geysermc.mcprotocollib:protocol") {
         version { strictly("26.2") }
     }
+    "botClient263Implementation"("org.geysermc.mcprotocollib:protocol") {
+        version { strictly("26.3-4") }
+    }
     // Separate classpaths: every fixture shares the probe source, never the protocol library.
-    "botClient26Implementation"("org.geysermc.mcprotocollib:protocol:26.3-4")
+    //
+    // botClient26 is the newest client and the line Dependabot tracks, but MCProtocolLib
+    // has no 26.4 release yet, only 26.4-SNAPSHOT. That moving version is never named:
+    // this pins one unique snapshot build, so the fixture is the same on every run, and
+    // the rich version keeps it out of Dependabot's sight while it is a snapshot. When
+    // opencollab publishes a 26.4 release, its own pull request swaps this for the plain
+    // `group:name:version` string again and drops the maven-snapshots repository.
+    "botClient26Implementation"("org.geysermc.mcprotocollib:protocol") {
+        version { strictly("26.4-20261212.162341-11") }
+    }
 }
 
 // The Minecraft versions a release declares, on Hangar here and on Modrinth in
@@ -638,12 +666,29 @@ tasks {
         destinationDirectory.set(layout.buildDirectory.dir("test-fixtures"))
         manifest {
             attributes["Main-Class"] = "com.ninja6.botclient.SessionPulseProbeBot"
-            attributes["Minecraft-Version"] = "26.3"
+            attributes["Minecraft-Version"] = "26.4"
         }
         from(sourceSets["botClient26"].output)
         // Runs as its own process against a live server, so unlike the plugin it does need
         // its dependencies inside it.
         from({ configurations["botClient26RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
+    }
+
+    register<Jar>("botClient263Jar") {
+        archiveBaseName.set("SessionPulseProbeBot263")
+        archiveClassifier.set("")
+        archiveVersion.set("")
+        destinationDirectory.set(layout.buildDirectory.dir("test-fixtures"))
+        manifest {
+            attributes["Main-Class"] = "com.ninja6.botclient.SessionPulseProbeBot"
+            attributes["Minecraft-Version"] = "26.3"
+        }
+        from(sourceSets["botClient263"].output)
+        // Runs as its own process against a live server, so unlike the plugin it does need
+        // its dependencies inside it.
+        from({ configurations["botClient263RuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
     }
