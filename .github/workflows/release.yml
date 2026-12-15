@@ -372,8 +372,9 @@ jobs:
           dependencies: |
             essentialsx(optional){modrinth:hXiIvTyT}
           # Modrinth combines flat loader/version filters, so listing folia here
-          # would also advertise Folia 26.2, which has no STABLE build and is not
-          # claimed. Folia support is stated in the description instead.
+          # would also advertise Folia 26.2 and 26.4, neither of which is claimed:
+          # Folia 26.2 has no STABLE build and Folia 26.4 has no build at all. Folia
+          # support is stated in the description instead.
           loaders: |
             paper
             spigot
@@ -396,6 +397,7 @@ jobs:
             26.1.2
             26.2
             26.3
+            26.4
           java: 21
       - name: Verify Modrinth consumer download
         env:

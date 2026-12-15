@@ -7,13 +7,14 @@ and link the evidence from the release validation issue.
 
 ## The 1.x support matrix
 
-1.0.0 and every later 1.x release claim these platforms and versions, and only these.
-The README states the same matrix and the 1.x support policy.
+1.1.0 claims these platforms and versions, and only these; 1.0.0 claimed the same
+matrix without Minecraft 26.4. The README states the same matrix and the 1.x support
+policy.
 
 | Server | Minecraft versions | Server Java runtime |
 | --- | --- | --- |
-| Paper | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
-| Spigot | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
+| Paper | 1.20.4 to 1.21.11; 26.1.2, 26.2, 26.3 and 26.4 | Java 21 for 1.x; Java 25 for 26.x |
+| Spigot | 1.20.4 to 1.21.11; 26.1.2, 26.2, 26.3 and 26.4 | Java 21 for 1.x; Java 25 for 26.x |
 | Folia | 1.20.4 to 1.21.11; 26.1.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
 
 CI's Boot Test matrix has a gameplay leg for every claimed 26.x platform and version,
@@ -25,8 +26,13 @@ candidate workflow repeats every gameplay leg against the exact candidate JAR.
   added, with its own gameplay leg, only if a STABLE build exists when a release
   candidate is cut.
 - **Minecraft 26.1 and 26.1.1** are not claimed; 26.1.2 is the 26.1 version tested.
-- **Minecraft 26.4** is not claimed by 1.0.0. It follows in a 1.x release with its own
-  protocol client and gameplay legs.
+- **Paper 26.4** is claimed from 1.1.0 on an ALPHA build: Paper has published no
+  STABLE 26.4 build, and the gameplay leg pins
+  [build 70](https://fill.papermc.io/v3/projects/paper/versions/26.4/builds), channel
+  ALPHA. That pinned build is the evidence; the leg moves to a STABLE build once Paper
+  publishes one. **Spigot 26.4** is claimed on pinned revision 4678.
+- **Folia 26.4** is not claimed. Folia has not published a 26.4 build. It is added in a
+  later patch release only once a STABLE build exists and its gameplay leg passes.
 - **1.20.4 to 1.21.11 on Java 21** stay supported for every 1.x release. Dropping a
   Minecraft version or Java 21 is a 2.0.0 change, announced in the changelog and README
   one minor release ahead.
@@ -57,7 +63,10 @@ and older-server coverage separate from the server's runtime requirement.
 
 If a platform has no STABLE build for a version, record it as unavailable and omit
 that platform's claim for that version. It need not prevent publishing support for
-other platforms that have passed these checks.
+other platforms that have passed these checks. Paper is the one exception: for a new
+Minecraft version, Paper may be claimed on a pinned build from a channel before STABLE
+(ALPHA or BETA) whose gameplay leg passes, with the build and channel recorded in the
+support matrix above, as for Paper 26.4. Folia keeps the STABLE-only rule above.
 
 ## Safe test setup
 
