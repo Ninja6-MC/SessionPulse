@@ -206,15 +206,15 @@ jobs:
         # versions and cannot be used here.
         #
         # The 26.x legs are the claimed 26.x matrix in the README, one gameplay leg per
-        # platform and version, each on Java 25, plus Paper and Spigot 26.4, which are the
-        # evidence the 26.4 claim waits on (issue 145). Each Minecraft version has its own
+        # platform and version, each on Java 25. Each Minecraft version has its own
         # protocol fixture, and no two fixtures share a classpath. Folia 26.2 is absent
         # because Folia has only BETA builds for it and it is not claimed; add its leg with
         # the claim.
         # Paper and Folia 26.x builds are pinned to STABLE builds, the bar a claim has to
         # meet, with one exception: Paper 26.4 has only ALPHA builds, so its leg pins an
         # ALPHA build, and the claim records that channel. Move it to a STABLE build once
-        # Paper publishes one. Folia 26.4 joins once Folia publishes a 26.4 build.
+        # Paper publishes one. Folia 26.4 joins, with its claim, once Folia publishes a
+        # 26.4 build.
         # Spigot uses a pinned numeric revision and verified BuildTools binary, and its
         # exact server digest and BuildTools build are retained with the smoke evidence.
         # Latest-server discovery remains boot-only.

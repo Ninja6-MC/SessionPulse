@@ -83,14 +83,15 @@ The same plugin JAR runs on the following server versions:
 
 | Server | Minecraft versions | Server Java runtime |
 | --- | --- | --- |
-| Paper | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
-| Spigot | 1.20.4 to 1.21.11; 26.1.2, 26.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
+| Paper | 1.20.4 to 1.21.11; 26.1.2, 26.2, 26.3 and 26.4 | Java 21 for 1.x; Java 25 for 26.x |
+| Spigot | 1.20.4 to 1.21.11; 26.1.2, 26.2, 26.3 and 26.4 | Java 21 for 1.x; Java 25 for 26.x |
 | Folia | 1.20.4 to 1.21.11; 26.1.2 and 26.3 | Java 21 for 1.x; Java 25 for 26.x |
 
 The plugin remains compiled for Java 21; upgrading an older supported server does not
 require Java 25. Minecraft 26.1 and 26.1.1 are not claimed, only 26.1.2. Folia 26.2 is
 not claimed: Folia has published only BETA builds for it, and it is added only once a
-STABLE build exists. Minecraft 26.4 is not claimed yet; it follows in a 1.x release.
+STABLE build exists. Folia 26.4 is not claimed yet: Folia has not published a 26.4
+build, and it is added in a later patch release once its gameplay check passes.
 
 Modrinth lists Paper and Spigot only, because its version filters cannot represent
 Folia's separate Minecraft range. Folia users can download the same JAR from GitHub
