@@ -31,7 +31,7 @@ class SpigotInputTest(unittest.TestCase):
                 module.verify(record, buildtools=binary)
 
     def test_buildtools_comes_from_a_fixed_github_release(self):
-        for minecraft in ("1.21.11", "26.1.2", "26.2", "26.3"):
+        for minecraft in ("1.21.11", "26.1.2", "26.2", "26.3", "26.4"):
             record = module.load(minecraft)
             self.assertEqual(record["buildtools_build"], "203")
             self.assertEqual(
@@ -68,7 +68,18 @@ class SpigotInputTest(unittest.TestCase):
         self.assertNotEqual(old["source_metadata"]["refs"], new["source_metadata"]["refs"])
         self.assertNotEqual(old["input_sha256"], new["input_sha256"])
         with self.assertRaisesRegex(ValueError, "Unpinned"):
-            module.load("26.4")
+            module.load("26.5")
+
+    def test_newest_input_pins_its_own_revision(self):
+        previous, record = module.load("26.3"), module.load("26.4")
+        self.assertEqual(record["minecraft"], "26.4")
+        self.assertEqual(record["revision"], "4678")
+        self.assertEqual(record["source_metadata"]["name"], record["revision"])
+        self.assertEqual(set(record["source_metadata"]["refs"]), {"BuildData", "Bukkit", "CraftBukkit", "Spigot"})
+        for name, ref in record["source_metadata"]["refs"].items():
+            self.assertRegex(ref, r"^[0-9a-f]{40}$")
+            self.assertNotEqual(ref, previous["source_metadata"]["refs"][name])
+        self.assertNotEqual(record["input_sha256"], previous["input_sha256"])
 
 
 if __name__ == "__main__":

@@ -36,7 +36,8 @@ BOT_JAR=build/test-fixtures/SessionPulseProbeBot26.jar SERVER_BUILD=273 \
 
 For Spigot, the pinned input files in `scripts/server-inputs/` record official
 revision 4598 (1.21.11), 4632 (26.1.2), 4648 (26.2) or 4663 (26.3), all four source
-refs, and BuildTools build 203 with its SHA-256. BuildTools comes from the fixed
+refs, and BuildTools build 203 with its SHA-256. A 26.4 input (revision 4678) is also
+pinned, but no gameplay leg uses it yet. BuildTools comes from the fixed
 GitHub release asset `https://github.com/SpigotMC/BuildTools/releases/download/build/b203/BuildTools.jar`
 (never `latest`); its pinned SHA-256 matches the digest GitHub publishes for that asset.
 Verify the numeric revision metadata and BuildTools JAR with `scripts/spigot-input.py`
