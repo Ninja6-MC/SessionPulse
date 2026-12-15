@@ -38,12 +38,12 @@ $env:SPULSE_TEST_JAR_TOOL = 'C:/path/to/jdk/bin/jar.exe'
 node scripts/essentials-acceptance.cjs
 ```
 
-For native 26.3, first run `./gradlew botClient26Jar`, then set these additional
+For native 26.3, first run `./gradlew botClient263Jar`, then set these additional
 inputs and supply the official Paper 26.3 artifact and a portable Java 25 runtime:
 
 ```powershell
 $env:SPULSE_TEST_VERSION = '26.3'
-$env:SPULSE_TEST_NATIVE_BOT_JAR = (Resolve-Path build/test-fixtures/SessionPulseProbeBot26.jar).Path
+$env:SPULSE_TEST_NATIVE_BOT_JAR = (Resolve-Path build/test-fixtures/SessionPulseProbeBot263.jar).Path
 node scripts/essentials-acceptance.cjs
 ```
 

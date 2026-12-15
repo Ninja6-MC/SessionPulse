@@ -166,10 +166,6 @@ class ReleaseCandidateTest(unittest.TestCase):
             release_candidate.verify(self.args)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 # Each 26.x Minecraft version speaks to exactly one protocol fixture. botClient26 is the
 # newest client, which Dependabot tracks; the older ones are pinned by hand.
@@ -211,3 +207,7 @@ class GameplayMatrixTest(unittest.TestCase):
 
     def test_paper_26_4_is_the_only_26_4_case(self):
         self.assertEqual({case for case in release_candidate.SMOKE_CASES if case[1] == "26.4"}, {("paper", "26.4")})
+
+
+if __name__ == "__main__":
+    unittest.main()
