@@ -206,7 +206,7 @@ dependencies {
 // 26.4 each have their own Java 25 gameplay legs; 26.1 and 26.1.1 are not claimed. Paper
 // 26.4 is claimed on a pinned ALPHA build, the only channel Paper has published for it.
 // Folia 26.2 is not claimed while Folia publishes only BETA builds for it, and Folia 26.4
-// is not claimed until Folia publishes a 26.4 build: Hangar has no Folia platform (Folia
+// is not claimed until a STABLE Folia 26.4 build passes its gameplay leg: Hangar has no Folia platform (Folia
 // servers install the PAPER file), so those limits are stated in the README and the
 // Hangar description rather than here. Widen this list only with test evidence.
 //

@@ -213,8 +213,8 @@ jobs:
         # Paper and Folia 26.x builds are pinned to STABLE builds, the bar a claim has to
         # meet, with one exception: Paper 26.4 has only ALPHA builds, so its leg pins an
         # ALPHA build, and the claim records that channel. Move it to a STABLE build once
-        # Paper publishes one. Folia 26.4 joins, with its claim, once Folia publishes a
-        # 26.4 build.
+        # Paper publishes one. Folia 26.4 joins once Folia publishes a STABLE 26.4 build,
+        # and is claimed once that leg passes.
         # Spigot uses a pinned numeric revision and verified BuildTools binary, and its
         # exact server digest and BuildTools build are retained with the smoke evidence.
         # Latest-server discovery remains boot-only.

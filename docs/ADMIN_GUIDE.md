@@ -38,8 +38,8 @@ SessionPulse is compiled for **Java 21** and declares API version 1.20. One JAR 
 26.x servers require **Java 25**; older supported servers can continue using Java 21.
 Folia 26.2 is not supported because Folia has published only BETA builds for it.
 Folia 26.4 is not supported yet because Folia has not published a 26.4 build; it is
-added in a later patch release once its gameplay check passes. Minecraft 26.1 and 26.1.1
-are not claimed, only 26.1.2. Every claimed 26.x platform and version, and all three
+added in a later patch release only once a STABLE build exists and its gameplay check
+passes. Minecraft 26.1 and 26.1.1 are not claimed, only 26.1.2. Every claimed 26.x platform and version, and all three
 platforms on 1.21.11, have gameplay checks in CI; 1.20.4 Paper and Folia have startup
 checks. Purpur is a Paper fork; the plugin is expected to run there, but CI
 does not test it. Releases before 1.1.0 claim fewer 26.x versions: check the

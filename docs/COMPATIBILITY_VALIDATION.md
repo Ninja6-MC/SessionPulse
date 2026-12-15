@@ -32,7 +32,7 @@ candidate workflow repeats every gameplay leg against the exact candidate JAR.
   ALPHA. That pinned build is the evidence; the leg moves to a STABLE build once Paper
   publishes one. **Spigot 26.4** is claimed on pinned revision 4678.
 - **Folia 26.4** is not claimed. Folia has not published a 26.4 build. It is added in a
-  later patch release once its gameplay leg passes.
+  later patch release only once a STABLE build exists and its gameplay leg passes.
 - **1.20.4 to 1.21.11 on Java 21** stay supported for every 1.x release. Dropping a
   Minecraft version or Java 21 is a 2.0.0 change, announced in the changelog and README
   one minor release ahead.

@@ -5,7 +5,8 @@ Paper/Folia/Spigot 1.21.11 gameplay checks. Every claimed 26.x platform and vers
 also runs a gameplay check on Java 25: Paper, Folia and Spigot 26.1.2, Paper and
 Spigot 26.2, Paper, Folia and Spigot 26.3, and Paper and Spigot 26.4. Paper 26.4
 runs on pinned ALPHA build 70 because Paper has published no STABLE 26.4 build yet;
-Folia 26.4 is added once Folia publishes it.
+Folia 26.4 is added once a STABLE Folia 26.4 build exists, and claimed once its
+gameplay check passes.
 Folia 26.2 has only BETA builds, is not claimed and is not covered. Weekly latest-server discovery remains a startup check only.
 
 Each gameplay run checks received milestone chat, action bar, title, subtitle

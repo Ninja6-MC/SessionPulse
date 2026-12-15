@@ -16,8 +16,8 @@ Adds Minecraft 26.4. Nothing else changes: no new features, and `config.yml` and
 - Minecraft 26.4 support on Paper and Spigot, using the same plugin JAR, each with a
   gameplay check in CI. Like other 26.x versions, 26.4 servers require Java 25. Paper has
   published only ALPHA builds for 26.4 so far, and the claim is tested on one of them.
-  Folia 26.4 is not supported yet: Folia has not published a 26.4 build, and it follows
-  in a patch release once it does and its gameplay check passes.
+  Folia 26.4 is not supported yet: Folia has not published a 26.4 build. It follows in
+  a patch release once a STABLE Folia 26.4 build exists and its gameplay check passes.
 
 ## [1.0.0]
 

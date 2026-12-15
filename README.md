@@ -108,7 +108,8 @@ The plugin remains compiled for Java 21; upgrading an older supported server doe
 require Java 25. Minecraft 26.1 and 26.1.1 are not claimed, only 26.1.2. Folia 26.2 is
 not claimed: Folia has published only BETA builds for it, and it is added only once a
 STABLE build exists. Folia 26.4 is not claimed yet: Folia has not published a 26.4
-build, and it is added in a later patch release once its gameplay check passes.
+build, and it is added in a later patch release only once a STABLE build exists and its
+gameplay check passes.
 
 Modrinth lists Paper and Spigot only, because its version filters cannot represent
 Folia's separate Minecraft range. Folia users can download the same JAR from GitHub
