@@ -3,11 +3,10 @@
 The CI boot matrix preserves the Paper/Folia 1.20.4 startup checks and the
 Paper/Folia/Spigot 1.21.11 gameplay checks. Every claimed 26.x platform and version
 also runs a gameplay check on Java 25: Paper, Folia and Spigot 26.1.2, Paper and
-Spigot 26.2, and Paper, Folia and Spigot 26.3. Paper 26.4 runs the same check ahead
-of the 26.4 claim, on pinned ALPHA build 70 because Paper has published no STABLE
-26.4 build yet; Spigot 26.4 is added with its pinned server input, and Folia 26.4
-once Folia publishes it. Folia 26.2 has only BETA builds, is not claimed and is not
-covered. Weekly latest-server discovery remains a startup check only.
+Spigot 26.2, and Paper, Folia and Spigot 26.3. Paper and Spigot 26.4 run the same
+check ahead of the 26.4 claim, Paper on pinned ALPHA build 70 because Paper has
+published no STABLE 26.4 build yet; Folia 26.4 is added once Folia publishes it.
+Folia 26.2 has only BETA builds, is not claimed and is not covered. Weekly latest-server discovery remains a startup check only.
 
 Each gameplay run checks received milestone chat, action bar, title, subtitle
 and sound; a formatted enforcement kick; immediate cooldown refusal; admission
@@ -41,9 +40,8 @@ BOT_JAR=build/test-fixtures/SessionPulseProbeBot263.jar SERVER_BUILD=273 \
 ```
 
 For Spigot, the pinned input files in `scripts/server-inputs/` record official
-revision 4598 (1.21.11), 4632 (26.1.2), 4648 (26.2) or 4663 (26.3), all four source
-refs, and BuildTools build 203 with its SHA-256. A 26.4 input (revision 4678) is also
-pinned, but no gameplay leg uses it yet. BuildTools comes from the fixed
+revision 4598 (1.21.11), 4632 (26.1.2), 4648 (26.2), 4663 (26.3) or 4678 (26.4), all
+four source refs, and BuildTools build 203 with its SHA-256. BuildTools comes from the fixed
 GitHub release asset `https://github.com/SpigotMC/BuildTools/releases/download/build/b203/BuildTools.jar`
 (never `latest`); its pinned SHA-256 matches the digest GitHub publishes for that asset.
 Verify the numeric revision metadata and BuildTools JAR with `scripts/spigot-input.py`
@@ -67,9 +65,9 @@ alongside the compiled server digest. A metadata or tool change requires an
 explicit input-file update and new gameplay evidence.
 
 Release smoke jobs download and verify the retained candidate before testing.
-Promotion requires twelve distinct passing gameplay receipts: Paper, Folia and
+Promotion requires thirteen distinct passing gameplay receipts: Paper, Folia and
 Spigot 1.21.11 and 26.1.2, Paper and Spigot 26.2, Paper, Folia and Spigot 26.3, and
-Paper 26.4.
+Paper and Spigot 26.4.
 Every receipt binds server evidence to the candidate identity and digest. Missing,
 duplicate, boot-only, mislabeled or wrong-runtime evidence fails closed. Publishing
 continues to promote those tested bytes. A successful CI run alone does not close the community validation gap.
