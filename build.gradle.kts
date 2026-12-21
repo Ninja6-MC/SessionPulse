@@ -210,19 +210,20 @@ dependencies {
 // together.
 //
 // Explicit, not `1.20.x`/`1.21.x` or a range. api-version in plugin.yml is 1.20 and the
-// compile target is 1.20.4, so 1.20.0-1.20.3 are not claimed. 26.1.2, 26.2, 26.3 and
-// 26.4 each have their own Java 25 gameplay legs; 26.1 and 26.1.1 are not claimed. Paper
-// 26.4 is claimed on a pinned ALPHA build, the only channel Paper has published for it.
-// Folia 26.2 is not claimed while Folia publishes only BETA builds for it, and Folia 26.4
-// is not claimed until a STABLE Folia 26.4 build passes its gameplay leg: Hangar has no Folia platform (Folia
-// servers install the PAPER file), so those limits are stated in the README and the
-// Hangar description rather than here. Widen this list only with test evidence.
+// compile target is 1.20.4, so 1.20.0-1.20.3 are not claimed. 26.1.2, 26.2, 26.3, 26.4
+// and 26.4.1 each have their own Java 25 gameplay legs; 26.1 and 26.1.1 are not claimed.
+// Paper 26.4 and 26.4.1 are claimed on pinned ALPHA builds, the only channel Paper has
+// published for them. Folia 26.2 is not claimed while Folia publishes only BETA builds
+// for it, and Folia 26.4 and 26.4.1 are not claimed until a STABLE Folia build passes
+// its gameplay leg: Hangar has no Folia platform (Folia servers install the PAPER file),
+// so those limits are stated in the README and the Hangar description rather than here. Widen
+// this list only with test evidence.
 //
 // Comma-separated because Hangar's platformVersions is a List<String> and the property
 // has to arrive as one string; it is split below exactly as SpiralGenesis splits it.
 val releaseGameVersions =
     "1.20.4,1.20.5,1.20.6,1.21,1.21.1,1.21.2,1.21.3,1.21.4,1.21.5,1.21.6,1.21.7,1.21.8," +
-        "1.21.9,1.21.10,1.21.11,26.1.2,26.2,26.3,26.4"
+        "1.21.9,1.21.10,1.21.11,26.1.2,26.2,26.3,26.4,26.4.1"
 
 // Hangar publication. Every value is a property or an environment variable so the
 // release workflow can set it per tag, and nothing here runs during a build or a test:

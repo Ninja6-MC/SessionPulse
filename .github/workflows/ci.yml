@@ -206,8 +206,7 @@ jobs:
         # versions and cannot be used here.
         #
         # The 26.x legs are the claimed 26.x matrix in the README, one gameplay leg per
-        # platform and version, each on Java 25, plus Paper and Spigot 26.4.1, which are the
-        # evidence the 26.4.1 claim waits on (issue 145). Each Minecraft version has its own
+        # platform and version, each on Java 25. Each Minecraft version has its own
         # protocol fixture, and no two fixtures share a classpath. Folia 26.2 is absent
         # because Folia has only BETA builds for it and it is not claimed; add its leg with
         # the claim.

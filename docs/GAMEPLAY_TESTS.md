@@ -3,10 +3,9 @@
 The CI boot matrix preserves the Paper/Folia 1.20.4 startup checks and the
 Paper/Folia/Spigot 1.21.11 gameplay checks. Every claimed 26.x platform and version
 also runs a gameplay check on Java 25: Paper, Folia and Spigot 26.1.2, Paper and
-Spigot 26.2, Paper, Folia and Spigot 26.3, and Paper and Spigot 26.4. Paper 26.4
-runs on pinned ALPHA build 70 because Paper has published no STABLE 26.4 build yet;
-Paper and Spigot 26.4.1 run the same check ahead of the 26.4.1 claim, Paper on
-pinned ALPHA build 81 for the same reason. Folia 26.4 and 26.4.1 are added once a
+Spigot 26.2, Paper, Folia and Spigot 26.3, and Paper and Spigot 26.4 and 26.4.1.
+Paper 26.4 runs on pinned ALPHA build 70 and Paper 26.4.1 on pinned ALPHA build 81,
+because Paper has published no STABLE build for either yet. Folia 26.4 and 26.4.1 are added once a
 STABLE Folia build exists, and claimed once their gameplay check passes.
 Folia 26.2 has only BETA builds, is not claimed and is not covered. Weekly latest-server discovery remains a startup check only.
 
