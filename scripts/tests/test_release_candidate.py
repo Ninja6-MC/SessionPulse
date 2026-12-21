@@ -66,7 +66,7 @@ class ReleaseCandidateTest(unittest.TestCase):
         self.args.evidence = self.args.output
         release_candidate.check_evidence(self.args)
         evidence = json.loads(Path(self.args.output).read_text())
-        self.assertEqual(len(evidence["servers"]), 13)
+        self.assertEqual(len(evidence["servers"]), 15)
         self.assertNotIn(("folia", "26.2"), release_candidate.SMOKE_CASES)
 
     def test_rejects_changed_jar_and_extra_file(self):
@@ -97,7 +97,7 @@ class ReleaseCandidateTest(unittest.TestCase):
     def test_rejects_missing_or_altered_smoke_evidence(self):
         self.write_smoke("paper")
         release_candidate.receipt(self.args)
-        with self.assertRaisesRegex(ValueError, "Expected 13 smoke receipts"):
+        with self.assertRaisesRegex(ValueError, "Expected 15 smoke receipts"):
             release_candidate.evidence(self.args)
         self.write_all_receipts()
         path = self.receipts / "spigot-26.3.json"
@@ -170,7 +170,7 @@ WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 # Each 26.x Minecraft version speaks to exactly one protocol fixture. botClient26 is the
 # newest client, which Dependabot tracks; the older ones are pinned by hand.
 FIXTURES = {"1.21.11": "botClientJar", "26.1.2": "botClient261Jar", "26.2": "botClient262Jar",
-            "26.3": "botClient263Jar", "26.4": "botClient26Jar"}
+            "26.3": "botClient263Jar", "26.4": "botClient264Jar", "26.4.1": "botClient26Jar"}
 
 
 def candidate_legs():
@@ -205,9 +205,11 @@ class GameplayMatrixTest(unittest.TestCase):
     def test_ci_gameplay_legs_are_the_smoke_case_set(self):
         self.assert_matrix(ci_gameplay_legs())
 
-    def test_26_4_cases_are_paper_and_spigot(self):
-        self.assertEqual({case for case in release_candidate.SMOKE_CASES if case[1] == "26.4"},
-                         {("paper", "26.4"), ("spigot", "26.4")})
+    def test_26_4_and_26_4_1_cases_are_paper_and_spigot(self):
+        for minecraft in ("26.4", "26.4.1"):
+            with self.subTest(minecraft=minecraft):
+                self.assertEqual({case for case in release_candidate.SMOKE_CASES if case[1] == minecraft},
+                                 {("paper", minecraft), ("spigot", minecraft)})
 
 
 if __name__ == "__main__":

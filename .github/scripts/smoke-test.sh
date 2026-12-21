@@ -22,9 +22,9 @@
 #
 # With BOT_JAR: the jar is one of the build/test-fixtures/SessionPulseProbeBot*.jar
 # fixtures, and it speaks the protocol declared in its manifest (1.21.11, 26.1.2, 26.2,
-# 26.3 or 26.4), so a mismatched version fails rather than producing a confusing handshake
-# error. SessionPulse logs nothing when a milestone fires, when it kicks, or when it
-# refuses a login, so the proof for all three is what the bot
+# 26.3, 26.4 or 26.4.1), so a mismatched version fails rather than producing a confusing
+# handshake error. SessionPulse logs nothing when a milestone fires, when it kicks, or
+# when it refuses a login, so the proof for all three is what the bot
 # RECEIVED, read out of $WORKDIR/bot-<n>.log. The server log only supplies timing - the
 # `joined the game` and `lost connection` lines - and the negative checks.
 #
