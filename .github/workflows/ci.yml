@@ -206,15 +206,16 @@ jobs:
         # versions and cannot be used here.
         #
         # The 26.x legs are the claimed 26.x matrix in the README, one gameplay leg per
-        # platform and version, each on Java 25. Each Minecraft version has its own
+        # platform and version, each on Java 25, plus Paper and Spigot 26.4.1, which are the
+        # evidence the 26.4.1 claim waits on (issue 145). Each Minecraft version has its own
         # protocol fixture, and no two fixtures share a classpath. Folia 26.2 is absent
         # because Folia has only BETA builds for it and it is not claimed; add its leg with
         # the claim.
         # Paper and Folia 26.x builds are pinned to STABLE builds, the bar a claim has to
-        # meet, with one exception: Paper 26.4 has only ALPHA builds, so its leg pins an
-        # ALPHA build, and the claim records that channel. Move it to a STABLE build once
-        # Paper publishes one. Folia 26.4 joins once Folia publishes a STABLE 26.4 build,
-        # and is claimed once that leg passes.
+        # meet, with one exception: Paper 26.4 and 26.4.1 have only ALPHA builds, so their
+        # legs pin ALPHA builds, and the claim records that channel. Move each to a STABLE
+        # build once Paper publishes one. Folia 26.4 and 26.4.1 join once Folia publishes a
+        # STABLE build, and are claimed once that leg passes.
         # Spigot uses a pinned numeric revision and verified BuildTools binary, and its
         # exact server digest and BuildTools build are retained with the smoke evidence.
         # Latest-server discovery remains boot-only.
@@ -317,12 +318,27 @@ jobs:
             minecraft: '26.4'
             java: '25'
             bot: true
-            fixture: botClient26Jar
-            bot_jar: SessionPulseProbeBot26
+            fixture: botClient264Jar
+            bot_jar: SessionPulseProbeBot264
             server_build: '70'
           - label: 'spigot 26.4'
             platform: spigot
             minecraft: '26.4'
+            java: '25'
+            bot: true
+            fixture: botClient264Jar
+            bot_jar: SessionPulseProbeBot264
+          - label: 'paper 26.4.1'
+            platform: paper
+            minecraft: '26.4.1'
+            java: '25'
+            bot: true
+            fixture: botClient26Jar
+            bot_jar: SessionPulseProbeBot26
+            server_build: '81'
+          - label: 'spigot 26.4.1'
+            platform: spigot
+            minecraft: '26.4.1'
             java: '25'
             bot: true
             fixture: botClient26Jar
